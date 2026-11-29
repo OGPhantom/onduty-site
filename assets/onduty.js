@@ -446,7 +446,11 @@
     });
     const first = secs[0].top, last = secs[secs.length - 1];
     if (dir > 0) {
-      if (y < first - 2) return first;                                         // from the hero into chapter 1
+      if (y < first - 2) {
+        // from the hero into chapter 1; a window too short for the slider first shows the slider
+        const bottom = phone.slide.getBoundingClientRect().bottom + scrollY;
+        return bottom > y + innerHeight ? Math.min(first, Math.round(bottom + 16 - innerHeight)) : first;
+      }
       let i = 0; secs.forEach((c, k) => { if (c.top <= y + 2) i = k; });
       if (secs[i].end > y + 2) return secs[i].end;
       return i < secs.length - 1 ? secs[i + 1].top : null;                    // past the last: scroll on
