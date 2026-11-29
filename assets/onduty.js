@@ -367,11 +367,18 @@
 
   if (reduce) { light(); } else { cycle(); }
 
-  /* size: the phone's height follows the window, the whole phone and the hint under it on the first
-     screen; never smaller than the story's phone (storyH), so the hero shows the product at full size */
+  /* size: on wide screens the phone takes the height the stage leaves under the header once the hint
+     and the room kept for the answer's payoff (the repeats, Ring again) are counted, so the phone and
+     that payoff are both on the first screen of a laptop window (1280 x 720, 1470 x 830) */
   const wide = () => innerWidth >= 900;
+  const heroHead = $(hero, ".site"), heroStage = $("[data-stage]"), hintCol = $(hero, ".hintcol");
   function sizeHero() {
-    const h = wide() ? clamp(innerHeight - 150, 420, 660) : Math.min(620, innerWidth * 1.52);
+    let h = Math.min(620, innerWidth * 1.52);
+    if (wide()) {
+      const px = (el, prop) => parseFloat(getComputedStyle(el)[prop]) || 0;
+      const room = innerHeight - heroHead.offsetHeight - px(heroStage, "paddingBottom") - px(hintCol, "marginTop") - hintCol.offsetHeight;
+      h = clamp(room, 420, 660);
+    }
     heroWrap.style.setProperty("--s", (h / 894).toFixed(4));
   }
 
