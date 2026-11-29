@@ -330,7 +330,9 @@ a:hover { text-decoration-color: var(--bone); }
 .s-hist::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; height: 110px; pointer-events: none; background: linear-gradient(rgba(15, 13, 10, 0), #0F0D0A 75%); }
 
 /* Lock screen: night, silent, Sleep Focus */
-.s-lock { background: #000; }
+/* a dim wallpaper, as Sleep Focus dims it, never pure black, so the screen's edge and corners part
+   from the black bezel from the first frame */
+.s-lock { background: radial-gradient(130% 75% at 50% 18%, #2A241E 0%, #15120F 55%, #0B0A08 100%); }
 /* iOS shows the time once on the lock screen: in the big clock, not in the status bar */
 .scr:has(.s-lock.on) .sb-time { visibility: hidden; }
 .lk-date { position: absolute; top: 100px; left: 0; right: 0; text-align: center; font: 600 21px/1 var(--body); color: rgba(255, 255, 255, .86); }
