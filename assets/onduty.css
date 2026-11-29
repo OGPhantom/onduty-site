@@ -77,13 +77,13 @@ a:hover { text-decoration-color: var(--bone); }
 .hero { position: relative; z-index: 2; --H: 600px; }
 .hero > .wrap { min-height: 100svh; display: flex; flex-direction: column; }
 .promise {
-  --h1: clamp(56px, min(11vw, 17vh), 140px);
-  /* the display line may run wider than the 1200 px container, as Cron's does */
-  --pw: min(calc(100vw - var(--gl) - var(--gr)), 1320px);
+  /* capped by the height as well as the width, so the whole phone and its slider fit the first screen */
+  --h1: clamp(52px, min(10vw, 12.5vh), 132px);
+  --pw: 100%;
   width: var(--pw);
-  margin: clamp(8px, 2.6vh, 40px) 0 0 calc((100% - var(--pw)) / 2);
+  margin: clamp(8px, 2.2vh, 32px) auto 0;
   text-align: center;
-  font: 900 var(--h1)/.9 var(--display);
+  font: 900 var(--h1)/.95 var(--display);
   letter-spacing: -.021em;
   color: var(--bone);
 }
@@ -97,7 +97,8 @@ a:hover { text-decoration-color: var(--bone); }
 .promise .ln + .ln { --i: 1; }
 
 .stage {
-  flex: 1;
+  /* as tall as the phone column, so the hint's bottom can meet the slider's on any window */
+  flex: none;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   grid-template-rows: auto 1fr;
@@ -106,9 +107,10 @@ a:hover { text-decoration-color: var(--bone); }
   margin-top: clamp(16px, 3vh, 36px);
 }
 .side-l { grid-area: l; justify-self: end; width: min(100%, 352px); margin-top: calc(var(--H) * .26); }
-.hintcol { grid-area: h; justify-self: end; width: min(100%, 352px); }
+/* the hint's bottom lines up with the slider's (.915 H); what comes after an answer grows upward */
+.hintcol { grid-area: h; justify-self: end; align-self: end; width: min(100%, 352px); margin-bottom: calc(var(--H) * .02); }
 .side-r { grid-area: r; justify-self: start; width: min(100%, 320px); margin-top: calc(var(--H) * .26); }
-.phonecol { grid-area: p; height: calc(var(--H) * .75); }
+.phonecol { grid-area: p; height: calc(var(--H) * .93); }
 [data-dev="hero"] { --s: .67; animation: phoneIn .7s var(--glide) .5s both; }
 @keyframes phoneIn { from { opacity: 0; transform: translateY(12px); } }
 
@@ -123,7 +125,7 @@ a:hover { text-decoration-color: var(--bone); }
 @keyframes blink { 50% { opacity: 0; } }
 
 /* the coaching hint: what to do, then what happened */
-.hint { margin-top: 26px; min-height: 4.2em; font: 400 12.5px/1.45 var(--mono); color: var(--smoke); max-width: 36ch; transition: opacity .25s ease; }
+.hint { margin-top: 0; min-height: 3em; font: 400 14px/1.5 var(--mono); color: var(--ash); max-width: 32ch; transition: opacity .25s ease; }
 .again { all: unset; cursor: pointer; display: inline-block; margin-top: 10px; padding: 12px 0; font: 500 15px/1 var(--body); color: var(--bone); text-decoration: underline; text-decoration-color: rgba(207, 201, 193, .45); text-underline-offset: 4px; }
 .again:hover { text-decoration-color: var(--bone); }
 .again:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }

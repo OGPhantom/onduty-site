@@ -251,7 +251,7 @@
   const typed = $("[data-typed]"), out = $("[data-out]"), term = $("[data-term]"), stopEl = $("[data-stop]");
   const hint = $("[data-hint]"), rep = $("[data-heroRep]"), again = $("[data-again]");
   const CMD = typed.textContent;
-  const HINT = "Slide to stop. On a real alarm, that is On it.";
+  const HINT = "Slide to stop. On a real alarm, that means On it.";
   let engaged = false, ringAt = new Date(), loop = [], nudged = false, heroOn = true;
   let sayTimer = 0;
   function say(t) {
@@ -339,17 +339,18 @@
 
   if (reduce) { light(); } else { cycle(); }
 
-  /* size: the phone's height follows the window and bleeds a quarter of itself below the fold */
+  /* size: the phone's height follows the window; only its home bar and bottom bezel cross the fold,
+     so the slider is always on the first screen */
   const wide = () => innerWidth >= 900;
   function sizeHero() {
     let h;
     if (wide()) {
       const top = stage.getBoundingClientRect().top + scrollY;
-      h = clamp((innerHeight - top) / .75, 460, 700);
+      h = clamp((innerHeight - top - 14) / .93, 380, 640);
     } else h = Math.min(620, innerWidth * 1.52);
     hero.style.setProperty("--H", h.toFixed(1) + "px");
     heroWrap.style.setProperty("--s", (h / 894).toFixed(4));
-    story.style.setProperty("--bleed", wide() ? Math.round(h * .25 + 8) + "px" : "0px");
+    story.style.setProperty("--bleed", wide() ? Math.round(h * .07 + 24) + "px" : "0px");
   }
 
   /* ---------- story: four chapters beside one phone ---------- */
@@ -424,7 +425,7 @@
     });
     const first = secs[0].top, last = secs[secs.length - 1];
     if (dir > 0) {
-      if (y < first - 2) return y >= first - innerHeight - 2 ? first : null;   // from the hero into chapter 1
+      if (y < first - 2) return first;                                         // from the hero into chapter 1
       let i = 0; secs.forEach((c, k) => { if (c.top <= y + 2) i = k; });
       if (secs[i].end > y + 2) return secs[i].end;
       return i < secs.length - 1 ? secs[i + 1].top : null;                    // past the last: scroll on
