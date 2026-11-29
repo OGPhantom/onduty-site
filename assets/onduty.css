@@ -195,6 +195,9 @@ a:hover { text-decoration-color: var(--bone); }
 .sb-time { width: 138px; text-align: center; font: 600 17px/1 var(--body); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .sb-ic { width: 138px; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .sb-ic svg { fill: currentColor; }
+/* iOS hides the status items while the island is widened, and brings them back once it has shrunk */
+.sb-time, .sb-ic { transition: opacity .2s ease .3s; }
+.dev.isl .sb-time, .dev.isl .sb-ic { opacity: 0; transition-delay: 0s; }
 .homebar { position: absolute; z-index: 12; bottom: 8px; left: 50%; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: var(--bone); }
 .dark { position: absolute; inset: 0; z-index: 15; background: #000; opacity: 0; pointer-events: none; transition: opacity .25s ease; }
 
