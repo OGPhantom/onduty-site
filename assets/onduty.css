@@ -72,8 +72,9 @@ a:hover { text-decoration-color: var(--bone); }
 
 /* ===== Header ===== */
 .site { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; padding-block: 20px; }
-.wordmark { display: inline-flex; align-items: center; gap: 10px; font: 900 22px/1 var(--display); letter-spacing: -.02em; color: var(--bone); text-decoration: none; }
-.wordmark img { width: 32px; height: 32px; border-radius: 7px; }
+/* the wordmark with the icon's stop (.2 em at small sizes); the icon itself is the word "On duty." */
+.wordmark { display: inline-block; padding-block: 5px; font: 900 22px/1 var(--display); letter-spacing: -.02em; color: var(--bone); text-decoration: none; }
+.wordmark .stop { width: .2em; height: .2em; }
 .site nav { display: flex; gap: 22px; font-size: 15px; font-weight: 500; }
 .site nav a { color: var(--ash); text-decoration: none; padding: 8px 0; }
 .site nav a:hover { color: var(--bone); }
