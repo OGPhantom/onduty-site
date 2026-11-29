@@ -321,6 +321,8 @@ a:hover { text-decoration-color: var(--bone); }
 .hs-cap { position: absolute; left: 24px; top: 244px; }
 .hs-list { position: absolute; left: 24px; right: 24px; top: 276px; }
 .hs-list .tile { position: absolute; left: 0; right: 0; top: 0; transition: transform .32s var(--snappy), opacity .25s ease; }
+/* iOS 26's soft scroll edge: the list fades under the home bar instead of running into the corner */
+.s-hist::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; height: 110px; pointer-events: none; background: linear-gradient(rgba(15, 13, 10, 0), #0F0D0A 75%); }
 
 /* Lock screen: night, silent, Sleep Focus */
 .s-lock { background: #000; }
