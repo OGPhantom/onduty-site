@@ -149,14 +149,23 @@ a:hover { text-decoration-color: var(--bone); }
 
 /* ===== The live phone: OnDuty's screens at the real 402 x 874 pt, scaled to fit ===== */
 .devwrap { --s: .6; width: calc(422px * var(--s)); height: calc(894px * var(--s)); position: relative; flex: none; }
+/* a titanium edge that reads on obsidian: a 2 pt brushed rim round a black bezel, no shadow or glow */
 .dev {
-  position: absolute; left: 0; top: 0; width: 422px; height: 894px; padding: 10px;
-  border-radius: 62px; background: #0B0A08;
-  box-shadow: inset 0 0 0 1.5px #3A352E, 0 0 0 1px rgba(255, 255, 255, .05);
+  position: absolute; left: 0; top: 0; width: 422px; height: 894px; padding: 8px;
+  border: 2px solid transparent; border-radius: 62px;
+  background: linear-gradient(#000, #000) padding-box, linear-gradient(160deg, #6E665C 0%, #3A352E 18%, #1C1915 50%, #3A352E 82%, #5E574E 100%) border-box;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
   transform: scale(var(--s)); transform-origin: 0 0;
 }
+/* side buttons: Action and the two volume keys on the left, the side button on the right */
+.dev::before, .dev::after { content: ""; position: absolute; width: 3px; border-radius: 2px; }
+.dev::before {
+  left: -4px; top: 170px; height: 196px;
+  background: linear-gradient(#2B2723 0 34px, transparent 34px 62px, #2B2723 62px 124px, transparent 124px 134px, #2B2723 134px);
+}
+.dev::after { right: -4px; top: 250px; height: 100px; background: #2B2723; }
 .island {
-  position: absolute; top: 21px; left: 50%; z-index: 20; width: 126px; height: 37px; margin-left: -63px;
+  position: absolute; top: 19px; left: 50%; z-index: 20; width: 126px; height: 37px; margin-left: -63px;
   border-radius: 19px; background: #000;
   display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 14px;
   transition: width .4s var(--rise), margin-left .4s var(--rise);
