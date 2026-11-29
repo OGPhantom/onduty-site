@@ -380,9 +380,11 @@ a:hover { text-decoration-color: var(--bone); }
 .lands a { color: var(--ash); }
 
 /* ===== Privacy ===== */
-.privacy { padding-block: clamp(88px, 12vw, 168px); border-top: 1px solid var(--hairline); }
-.pcols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 28px; }
-.pcol { padding-top: 24px; border-top: 1px solid var(--hairline); }
+/* a third tone after the obsidian chapters, so the page does not run one colour for three screens */
+.privacy { padding-block: clamp(88px, 12vw, 168px); background: var(--coal); }
+/* the three columns share two rows, so their bodies start on one line however the headings wrap */
+.pcols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto; column-gap: 32px; margin-top: 28px; }
+.pcol { display: grid; grid-row: span 2; grid-template-rows: subgrid; align-content: start; padding-top: 24px; border-top: 1px solid var(--hairline); }
 .pcol h2 { font: 900 clamp(32px, 3.6vw, 52px)/1 var(--display); letter-spacing: -.025em; color: var(--bone); }
 .pcol p { margin-top: 14px; font-size: 17px; color: var(--ash); max-width: 30ch; }
 .privacy.ready .pcol { opacity: 0; transform: translateY(8px); }
@@ -429,7 +431,8 @@ a:hover { text-decoration-color: var(--bone); }
   .step { min-height: 0; max-width: none; padding-block: 72px; background: var(--sb); color: var(--sf); box-shadow: 0 0 0 100vmax var(--sb); clip-path: inset(0 -100vmax); }
   .step .k, .step .body { color: var(--ss); }
   .step .inline { display: block; margin: 40px auto 0; }
-  .pcols { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .pcols { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 28px; }
+  .pcol { display: block; grid-row: auto; }
 }
 @media (max-width: 520px) {
   :root { --gl: max(16px, env(safe-area-inset-left, 0px)); --gr: max(16px, env(safe-area-inset-right, 0px)); }
