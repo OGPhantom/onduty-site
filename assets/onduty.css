@@ -107,7 +107,8 @@ a:hover { text-decoration-color: var(--bone); }
 .side-l { margin-top: clamp(20px, 3.6vh, 36px); }
 .side-r { margin-top: clamp(20px, 3.6vh, 36px); }
 .phonecol { display: flex; flex-direction: column; align-items: center; }
-[data-dev="hero"] { animation: phoneIn .7s var(--glide) .5s both; }
+/* .67 without the script; sizeHero sets the real scale */
+[data-dev="hero"] { --s: .67; animation: phoneIn .7s var(--glide) .5s both; }
 @keyframes phoneIn { from { opacity: 0; transform: translateY(12px); } }
 /* the hint takes the phone's width without widening its column */
 .hintcol { position: relative; width: 0; min-width: 100%; margin-top: 14px; display: flex; flex-direction: column; align-items: center; text-align: center; animation: phoneIn .5s var(--glide) 1.2s both; }
