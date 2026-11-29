@@ -15,6 +15,8 @@
      as the iPhone draws its status bar and its alarm clock. */
   const hm = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
   const clockText = d => hm.formatToParts(d).filter(p => p.type !== "dayPeriod").map(p => p.value).join("").trim();
+  const hms = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const secondsText = d => hms.formatToParts(d).filter(p => p.type !== "dayPeriod").map(p => p.value).join("").trim();
   const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
   const lockDate = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
   const duration = s => (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ""}`);
@@ -174,6 +176,20 @@
       show("ticket", instant);
       if (!instant) { void tk.offsetWidth; ticket.classList.add("play"); tk.classList.add("play"); }
     }
+    /* the ticket's own route: when it was sent, each step's time, and when it was answered */
+    function fillTicket(o) {
+      q("[data-tktime]").textContent = o.time;
+      $$(scr, "[data-dur]").forEach((el, k) => (el.textContent = o.durs[k]));
+      q("[data-sent]").textContent = o.sent;
+      q("[data-onit]").textContent = o.onit;
+    }
+
+    /* the lock screen at the visitor's own time, before the alarm lights it */
+    function lock(t) {
+      setTime(t);
+      q("[data-lktime]").textContent = t;
+      show("lock", !cur || cur.dataset.s === "lock");
+    }
 
     /* History: the tabs step through the projects; tiles outside the filter fade, the rest close up */
     const tabs = $$(scr, ".hs-tabs span"), rule = q("[data-rule]"), tiles = $$(scr, ".hs-list .tile");
@@ -240,7 +256,7 @@
     }
     function setRecipe(key) { recipe = key; if (sceneNo === 0) { clear(); arrival(key); } }
 
-    return { show, ringing, reset, nudge, home, scene, setRecipe, clear, setTime, isBusy: () => busy, slide, knob };
+    return { show, ringing, reset, nudge, home, lock, ticket: fillTicket, openTicket, scene, setRecipe, clear, setTime, isBusy: () => busy, slide, knob };
   }
 
   /* ---------- hero: curl types, the phone lights and rings until the visitor slides ---------- */
@@ -252,7 +268,9 @@
   const hint = $("[data-hint]"), rep = $("[data-heroRep]"), again = $("[data-again]");
   const CMD = typed.textContent;
   const HINT = "Slide to stop. On a real alarm, that means On it.";
-  let engaged = false, ringAt = new Date(), loop = [], nudged = false, heroOn = true;
+  // the curl plays twice at most; after that the phone stays ringing with the stop beating
+  let engaged = false, ringAt = new Date(), loop = [], loops = 0, nudged = false, heroOn = true;
+  const MAX_LOOPS = 2;
   let sayTimer = 0;
   function say(t) {
     if (hint.dataset.say === t) return;
@@ -278,12 +296,14 @@
     phone.ringing({ since: clockText(ringAt) });
     setState("ring");
     stopEl.className = "stop urgent";
-    if (!engaged) loopLater(6200, () => { if (!engaged && heroOn) cycle(); });
+    if (!engaged && !reduce && loops < MAX_LOOPS) loopLater(6200, () => { if (!engaged && heroOn) cycle(); });
     maybeNudge();
   }
   function cycle() {
     clearLoop();
+    loops++;
     setState("idle");
+    phone.lock(clockText(new Date()));
     typed.textContent = ""; out.classList.add("off"); term.classList.add("typing");
     let i = 0;
     const type = () => {
@@ -308,10 +328,11 @@
     $$(rep, "s").forEach((s, k) => (s.textContent = clockText(new Date(ringAt.getTime() + (k + 1) * 5 * 60000))));
     rep.classList.remove("done"); rep.hidden = false; again.hidden = false;
     setTimeout(() => rep.classList.add("done"), reduce ? 0 : 420);
-    setTimeout(() => {
-      phone.home({ cap: "Last alarm", proj: "Payments", time: clockText(ringAt), topic: "Checkout down", kind: "ember", count: "5 new", stop: "breathe", act: false });
-      phone.show("home");
-    }, reduce ? 0 : 300);
+    // On it opens that alarm's ticket, as the app does: sent 1 s before the phone had it, 2 s to
+    // the alarm, then the visitor's own time to answer
+    const sent = new Date(ringAt.getTime() - 3000), onit = new Date(ringAt.getTime() + secs * 1000);
+    phone.ticket({ time: clockText(sent), durs: ["1 s", "2 s", duration(secs)], sent: secondsText(sent), onit: secondsText(onit) });
+    setTimeout(() => phone.openTicket(), reduce ? 0 : 300);
   }
   again.addEventListener("click", () => {
     rep.hidden = true; again.hidden = true; rep.classList.remove("done");
@@ -334,7 +355,7 @@
   new IntersectionObserver(es => es.forEach(e => {
     heroOn = e.isIntersecting;
     if (!heroOn && !engaged) { clearLoop(); if (hero.dataset.state === "idle") { typed.textContent = CMD; term.classList.remove("typing"); out.classList.remove("off"); light(); } }
-    else if (heroOn && !engaged && hero.dataset.state === "ring") { clearLoop(); loopLater(3000, () => { if (!engaged && heroOn) cycle(); }); }
+    else if (heroOn && !engaged && !reduce && loops < MAX_LOOPS && hero.dataset.state === "ring") { clearLoop(); loopLater(3000, () => { if (!engaged && heroOn) cycle(); }); }
   })).observe(hero);
 
   if (reduce) { light(); } else { cycle(); }

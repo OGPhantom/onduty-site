@@ -185,7 +185,6 @@ a:hover { text-decoration-color: var(--bone); }
 .sb-ic svg { fill: currentColor; }
 .homebar { position: absolute; z-index: 12; bottom: 8px; left: 50%; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: var(--bone); }
 .dark { position: absolute; inset: 0; z-index: 15; background: #000; opacity: 0; pointer-events: none; transition: opacity .25s ease; }
-.hero[data-state="idle"] [data-dev="hero"] .dark { opacity: 1; }
 
 /* screens cross-fade: the new one fades in over the old, which stays opaque, so no blank frame */
 .s { position: absolute; inset: 0; z-index: 1; background: var(--obsidian); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s; }
