@@ -176,12 +176,15 @@
       show("ticket", instant);
       if (!instant) { void tk.offsetWidth; ticket.classList.add("play"); tk.classList.add("play"); }
     }
-    /* the ticket's own route: when it was sent, each step's time, and when it was answered */
+    /* the ticket's own route: when it was sent, each step's time, and when it was answered; "Open
+       link" only when the alert sent a link, as the app draws it (AlarmDetailView's DetailBar) */
+    const linkBtn = q("[data-link]");
     function fillTicket(o) {
       q("[data-tktime]").textContent = o.time;
       $$(scr, "[data-dur]").forEach((el, k) => (el.textContent = o.durs[k]));
       q("[data-sent]").textContent = o.sent;
       q("[data-onit]").textContent = o.onit;
+      linkBtn.hidden = !o.link;
     }
 
     /* the lock screen at the visitor's own time, before the alarm lights it */
@@ -334,7 +337,7 @@
     // On it opens that alarm's ticket, as the app does: sent 1 s before the phone had it, 2 s to
     // the alarm, then the visitor's own time to answer
     const sent = new Date(ringAt.getTime() - 3000), onit = new Date(ringAt.getTime() + secs * 1000);
-    phone.ticket({ time: clockText(sent), durs: ["1 s", "2 s", duration(secs)], sent: secondsText(sent), onit: secondsText(onit) });
+    phone.ticket({ time: clockText(sent), durs: ["1 s", "2 s", duration(secs)], sent: secondsText(sent), onit: secondsText(onit), link: false });
     setTimeout(() => phone.openTicket(), reduce ? 0 : 300);
   }
   again.addEventListener("click", () => {
