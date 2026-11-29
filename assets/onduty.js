@@ -217,7 +217,7 @@
     /* the lock screen: the island says Silent, then the alarm rings anyway */
     function lockThenRing(play) {
       setTime("03:14");
-      show("lock", true);
+      show("lock", !play);
       if (!play) return;
       later(600, () => dev.classList.add("isl"));
       later(1800, () => dev.classList.remove("isl"));
@@ -240,12 +240,12 @@
     function scene(n, play) {
       clear(); sceneNo = n; dev.classList.remove("isl"); ring.classList.remove("ringing");
       if (n === 0) {
-        setTime("03:14"); home(QUIET); show("home", true);
+        setTime("03:14"); home(QUIET); show("home", !play);
         if (play) later(900, () => arrival(recipe));
       } else if (n === 1) {
         lockThenRing(play);
       } else if (n === 2) {
-        ringing({ clock: "03:15", since: "03:14", instant: true });
+        ringing({ clock: "03:15", since: "03:14", instant: !play });
         if (play) later(900, () => autoSlide(1500, () => {
           if (opts.onAnswer) opts.onAnswer();
           later(300, () => openTicket());
