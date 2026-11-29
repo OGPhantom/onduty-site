@@ -348,6 +348,7 @@ a:hover { text-decoration-color: var(--bone); }
 .step .body { margin-top: 18px; font-size: 18px; line-height: 1.55; color: var(--sub); max-width: 32em; text-wrap: pretty; }
 .step .body code { font: 400 .86em var(--mono); color: var(--bone); background: var(--coal); border-radius: 4px; padding: 2px 6px; }
 .step .repeats { margin-top: 26px; font-size: 14px; }
+.band .pstop { background: var(--obsidian); }
 .step .inline { display: none; }
 .sticky { position: sticky; top: 0; height: 100svh; display: flex; align-items: center; justify-content: center; }
 .sticky .devwrap { opacity: 0; transition: opacity .45s ease; }

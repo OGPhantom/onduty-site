@@ -217,14 +217,15 @@
       if (play) cycleId = setInterval(() => filter((fi + 1) % FILTER.length), 1800);
     }
 
-    /* the lock screen: the island says Silent, then the alarm rings anyway */
+    /* the lock screen: the island says Silent, then the alarm rings anyway, with Silent still on
+       the island for over a second, so one frame shows both */
     function lockThenRing(play) {
       setTime("03:14");
       show("lock", !play);
       if (!play) return;
-      later(600, () => dev.classList.add("isl"));
-      later(1800, () => dev.classList.remove("isl"));
-      later(2300, () => ringing({ clock: "03:14", since: "03:14" }));
+      later(400, () => dev.classList.add("isl"));
+      later(1500, () => ringing({ clock: "03:14", since: "03:14" }));
+      later(2700, () => dev.classList.remove("isl"));
     }
 
     /* the story scenes */
