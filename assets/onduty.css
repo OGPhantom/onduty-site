@@ -410,6 +410,9 @@ a:hover { text-decoration-color: var(--bone); }
 .end { padding-top: clamp(96px, 13vw, 176px); text-align: center; background: var(--ember); color: var(--obsidian); }
 .end h2 { font: 900 clamp(56px, 7.6vw, 96px)/.92 var(--display); letter-spacing: -.025em; color: var(--obsidian); }
 .end .stop { background: var(--obsidian); }
+/* tucked under the y's arm by the font's own "y." kern (-160/2048 em), as a real full stop would sit;
+   after "breaks" in the hero there is no kern, so .03 em stays */
+.end h2 .stop { margin-left: calc(.03em - .078em); }
 .end .store-line { color: var(--obsidian); }
 .end .store { display: flex; flex-direction: column; align-items: center; margin-top: 44px; }
 .end .store-link { color: var(--obsidian); text-decoration-color: rgba(15, 13, 10, .45); }
