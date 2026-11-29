@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support · OnDuty</title>
+<meta name="description" content="Help with OnDuty: getting started, sending an alert, why an alarm did not ring, pausing, resetting your link and deleting your data.">
+<meta name="theme-color" content="#0F0D0A">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=8fc07afa">
+</head>
+<body>
+<main>
+  <header class="site">
+    <a class="wordmark" href="./"><img src="img/favicon-32.png" alt="" width="32" height="32">OnDuty</a>
+    <nav><a href="support.html" aria-current="page">Support</a><a href="api.html">API</a><a href="privacy.html">Privacy</a></nav>
+  </header>
+
+  <h1>Support<span class="stop">.</span></h1>
+  <p class="lead">OnDuty is an on-call alarm for iPhone. Your scripts, CI jobs and monitoring
+  send a request to your personal link, and your iPhone rings like an alarm clock, in silent
+  mode and Focus. Less urgent alerts arrive as quiet notifications, sorted by project.</p>
+
+  <div class="card">
+    <p><strong>Need help?</strong> Write to
+    <a href="mailto:storschajnikita@gmail.com">storschajnikita@gmail.com</a>. Include your
+    iPhone model, the iOS version and, if an alert did not arrive, the time you sent it. You
+    will get a reply within a few days. Please don't send your full link: the last four
+    characters are enough.</p>
+  </div>
+
+  <h2>Requirements<span class="stop">.</span></h2>
+  <p>An iPhone with iOS 26.1 or later and an internet connection. OnDuty needs permission for
+  notifications and alarms, which it asks for once during setup.</p>
+
+  <h2>Getting started<span class="stop">.</span></h2>
+  <ol>
+    <li><strong>Open OnDuty</strong> and go through the short setup.</li>
+    <li><strong>Turn on notifications and alarms</strong> when iOS asks. Without notifications,
+    alerts cannot reach OnDuty.</li>
+    <li><strong>Copy your link.</strong> It is in Settings &gt; Your link. Anyone with the link
+    can ring your phone, so keep it private, like a password.</li>
+    <li><strong>Send a test alarm.</strong> Tap Send Test Alarm. Your iPhone should ring within
+    a few seconds. Slide to stop.</li>
+  </ol>
+
+  <h2>Sending an alert<span class="stop">.</span></h2>
+  <p>Send a request to your link from anything that can make a web request. The simplest is one
+  line of <code>curl</code>:</p>
+  <div class="code"><pre><code>curl -d "Checkout is down" https://YOUR-ONDUTY-LINK</code></pre></div>
+  <p>That rings an alarm. To send a quiet notification instead, with a title and a project:</p>
+  <div class="code"><pre><code>curl -H "Content-Type: application/json" \
+  -d '{"title":"Backup finished","text":"db-1, 4.2 GB","level":"important","project":"Shop"}' \
+  https://YOUR-ONDUTY-LINK</code></pre></div>
+  <ul>
+    <li><code>level</code>: leave it out, or use <code>critical</code>, to ring an alarm.
+    <code>important</code> sends a quiet notification.</li>
+    <li><code>title</code> and <code>text</code>: what you see on the alarm and in History.</li>
+    <li><code>project</code>: any name. Each project gets its own tab in History.</li>
+    <li><code>link</code>: a web address to open from the alert, such as a dashboard or a log.</li>
+  </ul>
+
+  <h2>Recipes<span class="stop">.</span></h2>
+  <p>OnDuty works with monitoring tools that send webhooks, such as Grafana, Prometheus
+  Alertmanager, Uptime Kuma and Healthchecks.io, with CI jobs such as GitHub Actions, with
+  cron and shell scripts, and with the Shortcuts app. Setup steps for each, and every field
+  and answer code, are on the <a href="api.html">API page</a>.</p>
+
+  <h2>Questions<span class="stop">.</span></h2>
+
+  <h3>Why didn't my alarm ring?</h3>
+  <p>Check these, most likely first:</p>
+  <ul>
+    <li>Notifications for OnDuty are off: Settings &gt; Notifications &gt; OnDuty. Without
+    them, alerts cannot reach the app at all.</li>
+    <li>Alarms for OnDuty are off: Settings &gt; Apps &gt; OnDuty. Urgent alerts then arrive
+    as notifications instead of an alarm.</li>
+    <li>Alarms are paused: open OnDuty and check that Home says you are on duty.</li>
+    <li>A Focus is set to silence OnDuty's notifications. Alarms ring through Focus, but the
+    notification that starts them must reach your iPhone. Make sure OnDuty is not silenced in
+    the Focus settings, and that Time Sensitive notifications are on for OnDuty.</li>
+    <li>Your iPhone was offline, switched off or in Airplane Mode. Alerts travel over the
+    internet through Apple's push service. Apple keeps only the latest alert for a while and
+    delivers it when the iPhone is back online, so some can arrive late or not at all.</li>
+    <li>Low Power Mode or a long-idle iPhone can delay a push.</li>
+    <li>The request failed. Run the curl line by hand and look at the answer: a 2xx code means
+    the alert was accepted. The <a href="api.html#answers">API page</a> lists every code.</li>
+  </ul>
+  <p>OnDuty cannot promise that every alert arrives. For anything critical, keep a second way
+  to be reached.</p>
+
+  <h3>How do I stop the repeats?</h3>
+  <p>Slide to stop on the alarm. That means "On it", and the repeats are cancelled. An alarm
+  left alone rings again every 5 minutes, up to three times.</p>
+
+  <h3>How do I pause alarms?</h3>
+  <p>Tap "On duty" on Home and choose how long to pause. Until then, urgent alerts arrive as
+  notifications and do not ring. You can go back on duty at any time.</p>
+
+  <h3>My link leaked. What do I do?</h3>
+  <p>Open Settings &gt; Your link and tap Reset Link. The old link stops working at once. Put
+  the new link in your scripts and tools.</p>
+
+  <h3>How do I delete my data?</h3>
+  <p>Settings &gt; Your link &gt; Delete Link removes your record from the relay at once.
+  Deleting the app removes your history from your iPhone. If you deleted the app before
+  deleting the link, write to us with the link and we will delete its record. Details are in
+  the <a href="privacy.html">privacy policy</a>.</p>
+
+  <h3>Does OnDuty read my alerts?</h3>
+  <p>No. The relay passes your alert text to Apple's push service and never stores it. Your
+  history stays on your iPhone.</p>
+
+  <h3>Is OnDuty an emergency service?</h3>
+  <p>No. It is not meant for medical or life-safety alerts.</p>
+
+  <footer>OnDuty · <a href="api.html">API</a> · <a href="privacy.html">Privacy Policy</a> ·
+  <a href="mailto:storschajnikita@gmail.com">storschajnikita@gmail.com</a></footer>
+</main>
+<script>
+document.querySelectorAll(".code").forEach(function (box) {
+  if (!navigator.clipboard) return;
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "copy"; b.textContent = "Copy";
+  b.setAttribute("aria-label", "Copy code");
+  b.addEventListener("click", function () {
+    navigator.clipboard.writeText(box.querySelector("code").textContent).then(function () {
+      b.textContent = "Copied"; b.setAttribute("data-done", "");
+      setTimeout(function () { b.textContent = "Copy"; b.removeAttribute("data-done"); }, 1600);
+    });
+  });
+  box.appendChild(b);
+});
+</script>
+</body>
+</html>

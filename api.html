@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API · OnDuty</title>
+<meta name="description" content="Send alarms to your iPhone with OnDuty: your link, the fields, levels, resolved events, incident ids, answers, limits and recipes for curl, GitHub Actions, Grafana, Alertmanager, Uptime Kuma, Healthchecks.io, Home Assistant and Shortcuts.">
+<meta name="theme-color" content="#0F0D0A">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=8fc07afa">
+</head>
+<body>
+<main>
+  <header class="site">
+    <a class="wordmark" href="./"><img src="img/favicon-32.png" alt="" width="32" height="32">OnDuty</a>
+    <nav><a href="support.html">Support</a><a href="api.html" aria-current="page">API</a><a href="privacy.html">Privacy</a></nav>
+  </header>
+
+  <h1>API<span class="stop">.</span></h1>
+  <p class="lead">Everything the OnDuty relay accepts and answers: how to make your iPhone ring
+  from a script, a CI job or a monitoring tool.</p>
+
+  <nav aria-label="On this page">
+    <p class="caption">On this page</p>
+    <ul class="toc">
+      <li><a href="#link">Your link</a></li>
+      <li><a href="#sending">Sending</a></li>
+      <li><a href="#levels">Levels</a></li>
+      <li><a href="#resolved">Resolved</a></li>
+      <li><a href="#incidents">Incidents</a></li>
+      <li><a href="#answers">Answers</a></li>
+      <li><a href="#limits">Limits</a></li>
+      <li><a href="#examples">Examples</a></li>
+      <li><a href="#stored">What the relay stores</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="link">Your link<span class="stop">.</span></h2>
+  <p>OnDuty gives your iPhone a personal link. Copy it in the app: Settings &gt; Your link.</p>
+  <div class="code"><pre><code>https://&lt;relay host&gt;/&lt;your key&gt;</code></pre></div>
+  <p>The key is 32 random letters and digits. Anyone who has the link can make your phone ring,
+  so keep it like a password: store it in your CI's secrets, not in a public repository. If it
+  leaks, reset it in the app. The old link stops working at once and the app shows the new
+  one.</p>
+  <p>In the examples below, <code>$ONDUTY_URL</code> stands for your link, and
+  <code>&lt;relay host&gt;</code> for the host part of it.</p>
+
+  <h2 id="sending">Sending<span class="stop">.</span></h2>
+  <p>Send a <code>GET</code> or a <code>POST</code> to your link. The simplest alarm:</p>
+  <div class="code"><pre><code>curl -d 'title=Checkout down' -d 'body=500s on /pay' "$ONDUTY_URL"</code></pre></div>
+  <p>A <code>POST</code> body can be a form (<code>curl -d</code>), multipart form data, JSON, or
+  plain text (then the whole text is the message). Fields can also go in the query string, and
+  query values win over the body, so you can paste
+  <code>"$ONDUTY_URL?level=important&amp;project=Shop"</code> into any tool and still let it
+  send its own body.</p>
+
+  <div class="table">
+  <table>
+    <thead><tr><th>Field</th><th>Also accepted as</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>title</code></td><td></td><td>A short headline, one line. Up to 60 characters are kept.</td></tr>
+      <tr><td><code>body</code></td><td class="wrap"><code>message</code>, <code>text</code>, <code>msg</code></td><td>The message. Up to 1,000 characters are kept; a longer one is cut and ends with "…".</td></tr>
+      <tr><td><code>level</code></td><td></td><td><code>critical</code> rings like an alarm clock, through the silent switch and Focus. If you do not answer, it rings again up to three more times, 5 minutes apart (see <code>repeatEvery</code>). <code>important</code> is a quiet notification. See <a href="#levels">Levels</a>.</td></tr>
+      <tr><td><code>link</code></td><td><code>url</code></td><td>Opened by "Open message" in the app. Only <code>https://</code>, <code>slack://</code>, <code>whatsapp://</code> and <code>tg://</code> links are kept, up to 1,000 characters.</td></tr>
+      <tr><td><code>project</code></td><td><code>group</code></td><td>Sorts the alarm into a project in History, for example <code>Shop</code> or <code>CI</code>. Up to 32 characters.</td></tr>
+      <tr><td><code>id</code></td><td></td><td>Your own name for the incident. The same id always means the same incident: sending it again does not ring twice. See <a href="#incidents">Incidents and duplicates</a>.</td></tr>
+      <tr><td><code>status</code></td><td></td><td><code>resolved</code>, <code>ok</code>, <code>up</code>, <code>recovered</code> or <code>resolve</code> mark the incident as over. See <a href="#resolved">Resolved</a>.</td></tr>
+      <tr><td><code>repeatEvery</code></td><td></td><td>Seconds between the repeats of a critical alarm, 30 to 3600. The app's default is 300 (5 minutes). A critical alarm rings once and then up to three repeats; answering stops the repeats.</td></tr>
+      <tr><td><code>at</code></td><td></td><td>When it happened, for an <code>important</code> update sent later: ISO 8601 (<code>2026-11-29T10:30:00Z</code>) or Unix seconds.</td></tr>
+      <tr><td><code>test</code></td><td></td><td><code>1</code> or <code>true</code> marks the app's own test alarm.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>A request needs a <code>title</code> or a <code>body</code>; otherwise the answer is
+  <code>400</code>.</p>
+  <p>A title without a body is also the message. A critical alarm without a title is shown as
+  "Urgent task"; an important update without one is shown as "OnDuty".</p>
+
+  <h2 id="levels">Levels<span class="stop">.</span></h2>
+  <p>Critical is the default: if you send no level, or a level OnDuty does not know, your phone
+  rings. A typo never makes an alarm silent.</p>
+  <div class="table">
+  <table>
+    <thead><tr><th>You send</th><th>OnDuty uses</th></tr></thead>
+    <tbody>
+      <tr><td class="wrap"><code>critical</code>, <code>crit</code>, <code>page</code>, <code>p1</code>, <code>sev1</code>, <code>emergency</code>, <code>error</code>, <code>high</code>, <code>fatal</code>, <code>disaster</code>, <code>urgent</code>, anything unknown, or nothing</td><td>critical (rings)</td></tr>
+      <tr><td class="wrap"><code>important</code>, <code>warning</code>, <code>warn</code>, <code>info</code>, <code>information</code>, <code>informational</code>, <code>notice</code>, <code>low</code>, <code>medium</code>, <code>minor</code>, <code>p2</code>–<code>p5</code>, <code>sev2</code>–<code>sev5</code>, <code>active</code>, <code>timeSensitive</code>, <code>passive</code></td><td>important (quiet)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Case, spaces, dashes and underscores do not matter (<code>SEV-1</code>,
+  <code>time_sensitive</code>).</p>
+
+  <h2 id="resolved">Resolved<span class="stop">.</span></h2>
+  <p>When <code>status</code> says the incident is over (<code>resolved</code>, <code>ok</code>,
+  <code>up</code>, <code>recovered</code>, <code>resolve</code>), OnDuty sends a quiet update
+  titled "Resolved: &lt;your title&gt;". The app shows it as its own update in History: in this
+  version it does not stop the alarm or mark it answered, even with the same <code>id</code> as
+  the alarm.</p>
+  <div class="code"><pre><code>curl -H 'Content-Type: application/json' \
+  -d '{"id":"db1-disk","status":"resolved","title":"DB disk 95%"}' "$ONDUTY_URL"</code></pre></div>
+  <p>A resolved update is always quiet, even with <code>level=critical</code>. In this version it
+  does not stop an alarm that is already ringing: answer the alarm on the phone.</p>
+
+  <h2 id="incidents">Incidents and duplicates<span class="stop">.</span></h2>
+  <p>Every push carries an incident id. Your phone rings once per incident: a second request
+  with the same id is not a second alarm, so retries are safe.</p>
+  <ul>
+    <li>With your own <code>id</code>, the same <code>id</code> always means the same incident.
+    Use a new id for a new incident (for example add the date or the run number).</li>
+    <li>Grafana and Alertmanager: one notification group is one incident, from its first firing
+    alert until it resolves. Repeat notifications do not ring again; a new outage later
+    does.</li>
+    <li>PagerDuty-style senders (by <code>dedup_key</code>) and Uptime Kuma (by monitor):
+    requests for the same key within the same clock hour are one incident; an outage in a later
+    hour rings again.</li>
+    <li>No id at all: every request is a new alarm.</li>
+  </ul>
+  <p>Reusing an id means the same incident. Once you answer an incident ("On it"), the app never
+  rings for that id again, so a fixed id would stay silent on the next outage. Send a new id (or
+  none) for a new problem.</p>
+  <p>Ids are private to your link: two people sending <code>id=backup</code> never collide.</p>
+
+  <h2 id="answers">Answers<span class="stop">.</span></h2>
+  <p>Your tool can tell from the HTTP status whether the alarm went out.</p>
+  <div class="table">
+  <table>
+    <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td class="wrap"><code>200</code> <code>{"ok":true,"id":"…","level":"critical","resolved":false}</code></td><td>Handed to Apple's push service. <code>id</code> is the incident id.</td></tr>
+      <tr><td class="wrap"><code>202</code> <code>{"status":"success","message":"Event processed","dedup_key":"…"}</code></td><td>The same, for PagerDuty-style requests. An <code>acknowledge</code> event also answers 202 and sends nothing.</td></tr>
+      <tr><td class="wrap"><code>200</code> <code>{"code":200,"message":"success","timestamp":…}</code></td><td>The same, for Bark-style requests.</td></tr>
+      <tr><td class="wrap"><code>200</code> <code>{"ok":true,"skipped":"preview"}</code></td><td>A chat app's link preview fetched your link. Nothing was sent.</td></tr>
+      <tr><td><code>400</code></td><td>Nothing to send, or the body is not valid JSON.</td></tr>
+      <tr><td><code>404</code></td><td>Unknown link. It was reset or deleted in the app, or the relay cleaned it up (see <a href="#stored">What the relay stores</a>).</td></tr>
+      <tr><td><code>405</code></td><td>Use <code>GET</code> or <code>POST</code>.</td></tr>
+      <tr><td><code>410</code></td><td>"This device is no longer registered. Open OnDuty to get a new link." Apple says the app is gone from this phone, or this phone needs to open OnDuty once.</td></tr>
+      <tr><td><code>413</code></td><td>The request is over 64 KB.</td></tr>
+      <tr><td><code>429</code></td><td>Too many requests: wait for the time in <code>Retry-After</code> (60 seconds).</td></tr>
+      <tr><td><code>502</code></td><td>Apple's push service did not accept the push, or could not be reached. Try again; Grafana and Alertmanager retry by themselves.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Pasting a link into Slack, WhatsApp, Telegram, iMessage, Discord, LinkedIn or X never rings
+  your phone: their preview bots fetch it with <code>GET</code> and get the
+  <code>skipped</code> answer. A <code>POST</code> always sends, whatever the sender calls
+  itself.</p>
+
+  <h2 id="limits">Limits<span class="stop">.</span></h2>
+  <ul>
+    <li>30 requests a minute per link.</li>
+    <li>Request body up to 64 KB. For Grafana and Alertmanager, the first 20 alerts of a group
+    are read.</li>
+    <li>Title 60 characters, message 1,000, link 1,000, project 32. The whole push must fit
+    Apple's 4 KB limit; the message is shortened further when it would not.</li>
+    <li>Delivery depends on Apple's push service and on your iPhone being online. OnDuty cannot
+    guarantee that a push arrives or when; keep a second channel for anything that must never
+    be missed.</li>
+  </ul>
+
+  <h2 id="examples">Examples<span class="stop">.</span></h2>
+
+  <h3 id="curl">curl</h3>
+  <div class="code"><pre><code># Critical alarm
+curl -d 'title=Checkout down' -d 'body=500s on /pay' "$ONDUTY_URL"
+
+# Quiet update in a project
+curl "$ONDUTY_URL?level=important&amp;project=Shop" --data-urlencode 'body=Nightly backup finished'
+
+# Everything, as JSON
+curl -H 'Content-Type: application/json' \
+  -d '{"title":"DB disk 95%","body":"db-1 /var","level":"critical","link":"https://grafana.example/d/abc","project":"Shop","id":"db1-disk"}' \
+  "$ONDUTY_URL"
+
+# Plain text
+echo "Deploy finished" | curl -H 'Content-Type: text/plain' --data-binary @- "$ONDUTY_URL?level=important"</code></pre></div>
+
+  <h3 id="github-actions">GitHub Actions</h3>
+  <p>Store your link as the repository secret <code>ONDUTY_URL</code>, then add a last
+  step:</p>
+  <div class="code"><pre><code>- name: Tell OnDuty
+  if: failure()
+  env:
+    ONDUTY_URL: ${{ secrets.ONDUTY_URL }}
+  run: |
+    curl -fsS "$ONDUTY_URL?level=important&amp;project=CI" \
+      --data-urlencode "title=Build failed: $GITHUB_REPOSITORY" \
+      --data-urlencode "link=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+      --data-urlencode "id=run-$GITHUB_RUN_ID"</code></pre></div>
+
+  <h3 id="grafana">Grafana</h3>
+  <p>Alerting &gt; Contact points &gt; Add contact point &gt; Integration
+  <strong>Webhook</strong>, URL = your link, method POST. Nothing else is needed. OnDuty reads
+  the alert name as the title, the summary or description annotation as the message, the
+  <code>severity</code> label as the level (no label rings), the panel or dashboard link (https
+  only), and the <code>project</code> label. Resolved notifications become "Resolved: …"
+  updates. Add <code>?project=Infra</code> to the URL to set the project.</p>
+
+  <h3 id="alertmanager">Prometheus Alertmanager</h3>
+  <div class="code"><pre><code>receivers:
+  - name: onduty
+    webhook_configs:
+      - url: https://&lt;relay host&gt;/&lt;your key&gt;
+        send_resolved: true</code></pre></div>
+  <p>The same fields as Grafana: <code>alertname</code>, <code>summary</code> or
+  <code>description</code>, <code>severity</code>, <code>project</code>, and the alert's
+  generator URL when it is https.</p>
+  <p>A known limit for Grafana and Alertmanager: the incident id comes from the notification
+  group and the earliest start time among the alerts in that notification, so when the earliest
+  alert resolves while others in the group keep firing, the next notification can ring as a new
+  incident.</p>
+
+  <h3 id="uptime-kuma">Uptime Kuma</h3>
+  <p>Either provider works.</p>
+  <ul>
+    <li><strong>Webhook</strong>: Settings &gt; Notifications &gt; Setup Notification &gt; type
+    <em>Webhook</em>, Post URL = your link, Request Body <em>Preset – application/json</em> (the
+    form-data preset also works). Down rings as "&lt;monitor&gt; is down"; up sends "Resolved:
+    &lt;monitor&gt;"; pending and maintenance are quiet.</li>
+    <li><strong>Bark</strong>: type <em>Bark</em>, Bark Endpoint = your link. Down rings;
+    "UptimeKuma Monitor Up" sends a quiet resolved update. Bark Group sets the project (the
+    default "UptimeKuma" is ignored).</li>
+    <li><strong>PagerDuty</strong>: Integration URL =
+    <code>https://&lt;relay host&gt;/v2/enqueue?level=critical</code>, Integration Key = your
+    32-character key. Kuma's default priority is "warning", which OnDuty treats as quiet;
+    <code>?level=critical</code> on the URL makes it ring (or pick priority Critical).</li>
+  </ul>
+
+  <h3 id="healthchecks">Healthchecks.io</h3>
+  <p>Integrations &gt; Webhook. Method GET for both events. When a check goes down:</p>
+  <div class="code"><pre><code>https://&lt;relay host&gt;/&lt;your key&gt;?title=$NAME%20is%20down&amp;status=down</code></pre></div>
+  <p>When a check goes up:</p>
+  <div class="code"><pre><code>https://&lt;relay host&gt;/&lt;your key&gt;?title=$NAME&amp;status=up</code></pre></div>
+  <p>There is no <code>id</code>: every outage rings as a new alarm, and "up" arrives as a quiet
+  "Resolved: …" update. (<code>$CODE</code> is the same for every outage of a check, so as an
+  <code>id</code> it would ring only for the first one.)</p>
+
+  <h3 id="pagerduty">PagerDuty Events v2 senders</h3>
+  <p>Anything that can send PagerDuty Events v2 can send to OnDuty: set the events URL to
+  <code>https://&lt;relay host&gt;/v2/enqueue</code> and the routing (integration) key to your
+  32-character key. <code>trigger</code> sends, <code>resolve</code> sends a resolved update,
+  <code>acknowledge</code> sends nothing. Severity <code>critical</code> and <code>error</code>
+  ring; <code>warning</code> and <code>info</code> are quiet. Posting the same JSON to your link
+  works too.</p>
+
+  <h3 id="home-assistant">Home Assistant</h3>
+  <div class="code"><pre><code>rest_command:
+  onduty:
+    url: !secret onduty_url
+    method: post
+    content_type: application/json
+    payload: '{"title":"{{ title }}","body":"{{ message }}","level":"{{ level | default(''critical'') }}","project":"Home"}'</code></pre></div>
+  <p>Call it from an automation with <code>service: rest_command.onduty</code> and
+  <code>data: {title: "Front door", message: "Opened at night"}</code>.</p>
+
+  <h3 id="shortcuts">Apple Shortcuts</h3>
+  <p>Add <strong>Get Contents of URL</strong>: URL = your link, Method POST, Request Body JSON
+  with the keys <code>title</code>, <code>body</code> and, if you like, <code>level</code> and
+  <code>project</code>. Run the shortcut from an automation (for example when a focus mode turns
+  on or a battery is low).</p>
+
+  <h3 id="bark">Bark-compatible tools</h3>
+  <p>Tools that can send to a Bark server work with your link as the server and device key:
+  <code>GET $ONDUTY_URL/&lt;body&gt;</code>, <code>$ONDUTY_URL/&lt;title&gt;/&lt;body&gt;</code>,
+  <code>$ONDUTY_URL/&lt;title&gt;/&lt;subtitle&gt;/&lt;body&gt;</code>, or
+  <code>POST https://&lt;relay host&gt;/push</code> with <code>device_key</code> = your key.
+  Bark's <code>level</code> <code>critical</code> rings and its other levels are quiet; with no
+  level OnDuty rings. Text in a GET URL can end up in logs and chat previews along the way, so
+  prefer POST for anything private.</p>
+
+  <h2 id="stored">What the relay stores<span class="stop">.</span></h2>
+  <p>For each install of the app:</p>
+  <ul>
+    <li>the hash (SHA-256) of your link's key, so a stolen database contains no working
+    link;</li>
+    <li>the hash of a second, private install secret the app keeps in the iPhone's Keychain to
+    update or reset the link;</li>
+    <li>the push token Apple gives the app, and whether it is a development or App Store
+    build;</li>
+    <li>when the install registered, last changed, last sent (to the hour), and whether Apple
+    said the token stopped working.</li>
+  </ul>
+  <p>What it never stores or logs: your messages, titles, links or projects, your link's key,
+  the install secret, the push token in its logs, or your IP address (the registration rate
+  limit counts requests per IP for one minute, as a hash when it uses its own counter). A
+  message passes through the relay to Apple and is forgotten. The relay's own log lines say
+  only which route answered, the status, Apple's status code and reason, and how long it
+  took.</p>
+  <p>When the app deletes its registration or resets the link, the row is removed or its key
+  replaced at once. Once a day the relay also deletes:</p>
+  <ul>
+    <li>a row 30 days after Apple said its push token stopped working (for example the app was
+    deleted and an alert was sent to the link afterwards);</li>
+    <li>a row that was never sent to, 90 days after it was registered or last updated.</li>
+  </ul>
+  <p>Registering never removes another install's row, even for the same iPhone: an older link of
+  the same phone keeps ringing it until it is deleted, reset or cleaned up as above. More in the
+  <a href="privacy.html">privacy policy</a>.</p>
+
+  <footer>OnDuty · <a href="support.html">Support</a> · <a href="privacy.html">Privacy Policy</a> ·
+  <a href="mailto:storschajnikita@gmail.com">storschajnikita@gmail.com</a></footer>
+</main>
+<script>
+document.querySelectorAll(".code").forEach(function (box) {
+  if (!navigator.clipboard) return;
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "copy"; b.textContent = "Copy";
+  b.setAttribute("aria-label", "Copy code");
+  b.addEventListener("click", function () {
+    navigator.clipboard.writeText(box.querySelector("code").textContent).then(function () {
+      b.textContent = "Copied"; b.setAttribute("data-done", "");
+      setTimeout(function () { b.textContent = "Copy"; b.removeAttribute("data-done"); }, 1600);
+    });
+  });
+  box.appendChild(b);
+});
+</script>
+</body>
+</html>
