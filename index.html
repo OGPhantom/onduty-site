@@ -2,44 +2,274 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OnDuty · On-call alarm for iPhone</title>
-<meta name="description" content="OnDuty turns a request from your scripts, CI or monitoring into an alarm on your iPhone that rings through silent mode and Focus.">
+<meta name="description" content="One request from any script, CI job or monitor, and your iPhone rings like an alarm clock, through silent mode and Focus. Slide to stop means On it.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="OnDuty · Your phone rings when prod breaks">
+<meta property="og:description" content="One request from any script, CI job or monitor, and your iPhone rings like an alarm clock, through silent mode and Focus.">
+<meta property="og:image" content="https://ogphantom.github.io/onduty-site/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Your phone rings when prod breaks. OnDuty's ringing screen on an iPhone.">
+<meta property="og:url" content="https://ogphantom.github.io/onduty-site/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="OnDuty · Your phone rings when prod breaks">
+<meta name="twitter:description" content="One request from any script, CI job or monitor, and your iPhone rings like an alarm clock, through silent mode and Focus.">
+<meta name="twitter:image" content="https://ogphantom.github.io/onduty-site/img/og.png">
 <meta name="theme-color" content="#0F0D0A">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=8fc07afa">
+<link rel="preload" href="fonts/InterDisplay-Black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/onduty.css?v=e629d852">
 </head>
 <body>
-<main>
-  <header class="site">
-    <span></span>
-    <nav><a href="support.html">Support</a><a href="api.html">API</a><a href="privacy.html">Privacy</a></nav>
-  </header>
+<main id="landing">
 
-  <section class="hero">
-    <img class="icon" src="img/icon-512.png" alt="OnDuty app icon" width="128" height="128">
-    <h1>OnDuty<span class="stop">.</span></h1>
-    <p class="lead">An on-call alarm for iPhone: your scripts, CI jobs and monitoring send a
-    request to your personal link, and your iPhone rings like an alarm clock.</p>
+  <!-- ===== Hero: the promise, then the product ringing ===== -->
+  <section class="hero" data-hero data-state="ring">
+    <div class="wrap">
+      <header class="site">
+        <a class="wordmark" href="./"><img src="img/favicon-32.png" alt="" width="32" height="32">OnDuty</a>
+        <nav><a href="support.html">Support</a><a href="api.html">API</a><a href="privacy.html">Privacy</a></nav>
+      </header>
+
+      <h1 class="promise" aria-label="Your phone rings when prod breaks.">
+        <span class="ln" aria-hidden="true">Your phone<br class="m"> rings</span>
+        <span class="ln" aria-hidden="true">when<br class="m"> prod breaks<i class="stop urgent" data-stop></i></span>
+      </h1>
+      <p class="sub rise" style="--i:2">One request from any script, CI job or monitor, and your iPhone rings like an alarm clock. Even on silent.</p>
+
+      <div class="stage" data-stage>
+        <div class="side side-l">
+          <div class="term rise" style="--i:3" data-term>
+            <p class="cmd" aria-label="curl -d title=Checkout down, then your OnDuty link"><span class="ps" aria-hidden="true">$</span><span class="typed" data-typed aria-hidden="true">curl -d "title=Checkout down" \
+    $ONDUTY_URL</span><span class="caret" aria-hidden="true"></span></p>
+            <p class="out" data-out>{"ok":true,"level":"critical",…}</p>
+          </div>
+        </div>
+
+        <div class="phonecol">
+          <div class="devwrap" data-dev="hero">
+            <div class="dev">
+              <span class="island"><svg class="isl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 9.4-4.9M18 11v5l1.6 2H9M10 21h4M3.5 3.5l17 17"/></svg><b class="isl-t">Silent</b></span>
+              <div class="scr">
+                <div class="sbar" aria-hidden="true">
+                  <span class="sb-time" data-now>14:13</span>
+                  <span class="sb-ic">
+                    <svg width="18" height="12" viewBox="0 0 18 12"><rect y="7.5" width="3" height="4.5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg>
+                    <svg width="17" height="12" viewBox="0 0 17 12"><path d="M1.6 4.6a9.8 9.8 0 0 1 13.8 0M4.3 7.4a6 6 0 0 1 8.4 0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="8.5" cy="10.3" r="1.6"/></svg>
+                    <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.6" fill="none" stroke="currentColor" opacity=".45"/><rect x="2.5" y="2.5" width="16" height="8" rx="2"/><path d="M25 4.6v3.8a2 2 0 0 0 0-3.8z" opacity=".45"/></svg>
+                  </span>
+                </div>
+
+                <!-- Ringing: RingingView.swift at 402 x 874 pt -->
+                <section class="s s-ring on" data-s="ring">
+                  <div class="r-block">
+                    <p class="r-title"><svg class="ic-alarm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8.3"/><path d="M2.6 6.9a3.6 3.6 0 0 1 5-5zM21.4 6.9a3.6 3.6 0 0 0-5-5z"/><path d="M6.4 19.4 4.7 21.5M17.6 19.4l1.7 2.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 8.6V13H8.7" fill="none" stroke="#0F0D0A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-title>Checkout down</span></p>
+                    <p class="r-clock" data-clock>14:13</p>
+                    <p class="r-meta">Ringing since <span data-since>14:13</span></p>
+                  </div>
+                  <div class="slide" data-slide>
+                    <span class="sl-lab" data-lab>slide to stop</span>
+                    <button class="knob" type="button" aria-label="Slide to stop" data-knob><i class="sq"></i></button>
+                    <i class="touch" aria-hidden="true"></i>
+                  </div>
+                </section>
+
+                <!-- Home: "On / duty." with the ember stop -->
+                <section class="s s-home" data-s="home" aria-hidden="true">
+                  <span class="h-info">i</span>
+                  <p class="h-hero">On<br>duty<i class="pstop breathe" data-pstop></i></p>
+                  <div class="h-row"><span>All alarms</span><span class="h-new"><b data-new>4 new</b><svg viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></span></div>
+                  <div class="h-last">
+                    <p class="cap" data-cap>Last alarm</p>
+                    <div class="tile amber" data-tile><p class="t-top"><span data-proj>Payments</span><b class="t-state" data-tstate></b><span class="t-time" data-ttime>14:42</span></p><p class="t-topic" data-topic>Refunds are slow</p></div>
+                    <div class="h-act" data-act><span class="btn-ember">On it</span></div>
+                  </div>
+                </section>
+
+                <!-- Alarm detail: the ticket with its route -->
+                <section class="s s-ticket" data-s="ticket" aria-hidden="true">
+                  <span class="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
+                  <div class="tk" data-tk>
+                    <p class="tk-tag">Payments · <span data-date>29 Nov</span></p>
+                    <p class="tk-time">03:14</p>
+                    <p class="tk-title">Checkout down</p>
+                    <div class="tk-perf"></div>
+                    <div class="route">
+                      <div class="durs"><span>1 s</span><span>2 s</span><span>1 min 3 s</span></div>
+                      <div class="rail"><i class="rail-l"></i>
+                        <span class="chip"><svg viewBox="0 0 24 24"><path d="M20.5 3.5 3.5 10.6l6.8 2.6 2.6 6.8zM20.5 3.5l-10.2 9.7"/></svg></span>
+                        <span class="chip"><svg viewBox="0 0 24 24"><rect x="7" y="2.8" width="10" height="18.4" rx="2.6"/><path d="M10.6 18h2.8"/></svg></span>
+                        <span class="chip"><svg class="ic-alarm" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.3"/><path d="M2.6 6.9a3.6 3.6 0 0 1 5-5zM21.4 6.9a3.6 3.6 0 0 0-5-5z"/><path d="M12 8.6V13H8.7" fill="none" stroke="#211D18" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                        <span class="chip fin"><svg viewBox="0 0 24 24"><path class="ck" d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg></span>
+                      </div>
+                      <div class="ends"><p><small>Sent</small><b>03:14:07</b></p><p class="r"><small>On it</small><b>03:15:13</b></p></div>
+                    </div>
+                  </div>
+                  <p class="cap det">Details</p>
+                  <div class="plate">Checkout returns 502 for about 30% of requests.</div>
+                  <span class="btn-ember wide">Open link</span>
+                </section>
+
+                <!-- History: "Alarms." with project tabs -->
+                <section class="s s-hist" data-s="hist" aria-hidden="true">
+                  <span class="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
+                  <div class="hs-head"><p class="hs-title">Alarms<i class="pstop"></i></p><span class="hs-read">Read all</span></div>
+                  <div class="hs-tabs" data-tabs><span class="on">All</span><span>Payments</span><span>Website</span><span>Backups</span><i class="hs-rule" data-rule></i></div>
+                  <p class="cap hs-cap">Today</p>
+                  <div class="hs-list" data-list>
+                    <div class="tile amber" data-p="Payments"><p class="t-top"><span>Payments</span><span class="t-time">14:42</span></p><p class="t-topic">Refunds are slow</p></div>
+                    <div class="tile amber" data-p="Backups"><p class="t-top"><span>Backups</span><span class="t-time">14:06</span></p><p class="t-topic">Backup size grew 40%</p></div>
+                    <div class="tile amber" data-p="Website"><p class="t-top"><span>Website</span><span class="t-time">12:44</span></p><p class="t-topic">Certificate expires in 7 days</p></div>
+                    <div class="tile amber read" data-p="Backups"><p class="t-top"><span>Backups</span><span class="t-time">11:49</span></p><p class="t-topic">Nightly backup finished</p></div>
+                    <div class="tile read" data-p="Website"><p class="t-top"><span>Website</span><span class="t-time">09:40</span></p><p class="t-topic">Search returns no results</p></div>
+                    <div class="tile read" data-p="Payments"><p class="t-top"><span>Payments</span><span class="t-time">03:14</span></p><p class="t-topic">Checkout down</p></div>
+                    <div class="tile amber read" data-p="Website"><p class="t-top"><span>Website</span><span class="t-time">02:47</span></p><p class="t-topic">Deploy v2.14 is live</p></div>
+                  </div>
+                </section>
+
+                <!-- Lock screen at night, on silent, in Sleep Focus -->
+                <section class="s s-lock" data-s="lock" aria-hidden="true">
+                  <p class="lk-date" data-lkdate>Sunday 29 November</p>
+                  <p class="lk-time">03:14</p>
+                  <p class="lk-focus"><svg viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4 8.2 8.2 0 1 0 20 14.6z"/></svg>Sleep</p>
+                </section>
+
+                <i class="dark" data-dark aria-hidden="true"></i>
+                <i class="homebar" aria-hidden="true"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side side-r">
+          <div class="store rise" style="--i:3"><p class="store-plate"><span class="plate-txt"><small>Coming to the</small>App Store</span></p></div>
+          <ul class="facts rise" style="--i:4">
+            <li>Rings through silent and Focus</li>
+            <li>No account</li>
+            <li>Alert text never stored</li>
+            <li>iPhone · iOS 26.1 or later</li>
+          </ul>
+        </div>
+
+        <div class="hintcol">
+          <p class="hint" data-hint aria-live="polite"></p>
+          <div class="repeats" data-heroRep hidden><span class="rk">Repeats</span><s>14:18</s><s>14:23</s><s>14:28</s></div>
+          <button class="again" type="button" data-again hidden>Ring again</button>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <ul class="points">
-    <li><strong>Rings like an alarm.</strong> Urgent alerts ring through the silent switch and
-    Focus. Less urgent ones arrive as quiet notifications, sorted by project.</li>
-    <li><strong>One request from anything.</strong> A line of curl, a GitHub Actions step, or a
-    webhook from Grafana, Alertmanager, Uptime Kuma or Healthchecks.io.
-    <a href="api.html">See the API</a>.</li>
-    <li><strong>Slide to stop means "On it".</strong> One action when you wake up: the alarm
-    stops and its repeats are cancelled.</li>
-  </ul>
+  <!-- ===== How it works: four chapters beside one phone ===== -->
+  <section class="story" id="how" data-story>
+    <div class="wrap grid">
+      <div class="steps">
 
-  <p class="soon">Coming to the App Store<span class="stop">.</span></p>
-  <p>For iPhone with iOS 26.1 or later.</p>
+        <article class="step" data-bg="#0F0D0A" data-fg="#FFFFFF" data-sub="#CFC9C1">
+          <p class="k">Send</p>
+          <h2>One request from anything<i class="pstop"></i></h2>
+          <p class="body">A curl in a cron job, a step in GitHub Actions, a webhook from Grafana or Uptime Kuma. Your link is the whole API.</p>
+          <div class="recipes" data-recipes>
+            <div class="tabs" role="tablist" aria-label="Recipes">
+              <button role="tab" id="tab-curl" aria-controls="pan-curl" aria-selected="true" data-tab="curl">curl</button>
+              <button role="tab" id="tab-gha" aria-controls="pan-gha" aria-selected="false" tabindex="-1" data-tab="gha">GitHub Actions</button>
+              <button role="tab" id="tab-grafana" aria-controls="pan-grafana" aria-selected="false" tabindex="-1" data-tab="grafana">Grafana</button>
+              <button role="tab" id="tab-kuma" aria-controls="pan-kuma" aria-selected="false" tabindex="-1" data-tab="kuma">Uptime Kuma</button>
+              <i class="tab-rule" data-tabrule></i>
+            </div>
+            <div class="panel" role="tabpanel" id="pan-curl" aria-labelledby="tab-curl" data-panel="curl">
+              <div class="code"><pre><code>curl -d 'title=Checkout down' \
+     -d 'project=Payments' \
+     "$ONDUTY_URL"</code></pre></div>
+              <p class="lands"><span>Rings</span>Payments · Checkout down · <a href="api.html#curl">Full reference</a></p>
+            </div>
+            <div class="panel" role="tabpanel" id="pan-gha" aria-labelledby="tab-gha" data-panel="gha" hidden>
+              <div class="code"><pre><code>- name: Tell OnDuty
+  if: failure()
+  env:
+    ONDUTY_URL: ${{ secrets.ONDUTY_URL }}
+  run: |
+    curl -fsS "$ONDUTY_URL?level=important&amp;project=CI" \
+      --data-urlencode "title=Build failed: $GITHUB_REPOSITORY" \
+      --data-urlencode "link=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+      --data-urlencode "id=run-$GITHUB_RUN_ID"</code></pre></div>
+              <p class="lands"><span>Quiet</span>CI · Build failed · <a href="api.html#github-actions">Full reference</a></p>
+            </div>
+            <div class="panel" role="tabpanel" id="pan-grafana" aria-labelledby="tab-grafana" data-panel="grafana" hidden>
+              <div class="code rows" data-copy="$ONDUTY_URL?project=Infra"><dl>
+                <div><dt>Integration</dt><dd>Webhook</dd></div>
+                <div><dt>URL</dt><dd>$ONDUTY_URL?project=Infra</dd></div>
+                <div><dt>Method</dt><dd>POST</dd></div>
+              </dl></div>
+              <p class="lands"><span>Rings</span>Infra · DB disk 95% · <a href="api.html#grafana">Full reference</a></p>
+            </div>
+            <div class="panel" role="tabpanel" id="pan-kuma" aria-labelledby="tab-kuma" data-panel="kuma" hidden>
+              <div class="code rows" data-copy="$ONDUTY_URL?project=Website"><dl>
+                <div><dt>Type</dt><dd>Webhook</dd></div>
+                <div><dt>Post URL</dt><dd>$ONDUTY_URL?project=Website</dd></div>
+                <div><dt>Body</dt><dd>Preset – application/json</dd></div>
+              </dl></div>
+              <p class="lands"><span>Rings</span>Website · api.example.com is down · <a href="api.html#uptime-kuma">Full reference</a></p>
+            </div>
+          </div>
+          <div class="devwrap inline" data-scene="0" aria-hidden="true"></div>
+        </article>
 
-  <footer>OnDuty · <a href="support.html">Support</a> · <a href="api.html">API</a> ·
-  <a href="privacy.html">Privacy Policy</a> ·
-  <a href="mailto:storschajnikita@gmail.com">storschajnikita@gmail.com</a></footer>
+        <article class="step band" data-bg="#E8401F" data-fg="#0F0D0A" data-sub="#0F0D0A">
+          <p class="k">Rings</p>
+          <h2>It rings. Even on silent.</h2>
+          <p class="body">Critical alerts ring like an alarm clock, through the silent switch and Focus. Nobody answers? It rings again, up to three more times, 5 minutes apart.</p>
+          <div class="devwrap inline" data-scene="1" aria-hidden="true"></div>
+        </article>
+
+        <article class="step" data-bg="#0F0D0A" data-fg="#FFFFFF" data-sub="#CFC9C1">
+          <p class="k">Answer</p>
+          <h2>Slide to stop means On it<i class="pstop"></i></h2>
+          <p class="body">One control at 3 a.m. The alarm stops, every repeat is cancelled, and OnDuty opens what happened, each step timed to the second.</p>
+          <div class="repeats" data-stepRep><span class="rk">Repeats</span><s>03:19</s><s>03:24</s><s>03:29</s></div>
+          <div class="devwrap inline" data-scene="2" aria-hidden="true"></div>
+        </article>
+
+        <article class="step" data-bg="#0F0D0A" data-fg="#FFFFFF" data-sub="#CFC9C1">
+          <p class="k">Updates</p>
+          <h2>Updates stay quiet<i class="pstop"></i></h2>
+          <p class="body">Send <code>level=important</code> and it arrives as a quiet notification that never rings. History files every alarm and update by project: an ember stripe rang, an amber one waited for the morning.</p>
+          <div class="devwrap inline" data-scene="3" aria-hidden="true"></div>
+        </article>
+
+      </div>
+      <div class="sticky" aria-hidden="true">
+        <div class="devwrap" data-dev="story"></div>
+        <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Privacy ===== -->
+  <section class="privacy">
+    <div class="wrap">
+      <p class="k">Privacy</p>
+      <div class="pcols">
+        <div class="pcol"><h2>No account<i class="pstop"></i></h2><p>No sign-up, no analytics, no ads, no tracking.</p></div>
+        <div class="pcol"><h2>Text never stored<i class="pstop"></i></h2><p>Titles and messages pass through the relay to Apple's push service. They are never stored or logged.</p></div>
+        <div class="pcol"><h2>History stays here<i class="pstop"></i></h2><p>Alarms, read marks and projects live only on your iPhone.</p></div>
+      </div>
+      <p class="more"><a href="privacy.html">Privacy policy</a></p>
+    </div>
+  </section>
+
+  <!-- ===== End ===== -->
+  <section class="end">
+    <div class="wrap">
+      <h2 aria-label="Go to sleep on duty."><span aria-hidden="true">Go to sleep<br>on duty<i class="stop breathe"></i></span></h2>
+      <div class="store"><p class="store-plate"><span class="plate-txt"><small>Coming to the</small>App Store</span></p></div>
+      <footer class="foot"><span>© 2026 Nikita Storchai</span><nav><a href="support.html">Support</a><a href="api.html">API</a><a href="privacy.html">Privacy</a><a href="mailto:storschajnikita@gmail.com">storschajnikita@gmail.com</a></nav></footer>
+    </div>
+  </section>
 </main>
+<script src="assets/onduty.js?v=563bb3e2"></script>
 </body>
 </html>
