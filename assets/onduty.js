@@ -540,6 +540,9 @@
   privacy.classList.add("ready");
   new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { privacy.classList.add("in"); o.disconnect(); } }), { rootMargin: "0px 0px -20% 0px" }).observe(privacy);
 
+  /* the overscroll below the footer is ember, above the header obsidian (see html.at-end) */
+  new IntersectionObserver(es => es.forEach(e => document.documentElement.classList.toggle("at-end", e.isIntersecting))).observe($(".end"));
+
   addEventListener("resize", sizeAll);
   sizeAll();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeAll);

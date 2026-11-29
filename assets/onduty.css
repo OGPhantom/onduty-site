@@ -37,16 +37,21 @@
 }
 
 * { box-sizing: border-box; }
+/* the overscroll matches the page: obsidian above the header, ember below the footer. Safari paints
+   the rubber band in the root's background colour only (a gradient there reads as #1E1E1E), so the
+   script turns it ember while the end block is on screen; main keeps the page itself obsidian. */
 html { -webkit-text-size-adjust: 100%; background: var(--obsidian); }
+html.at-end { background: var(--ember); }
 body {
   margin: 0;
-  background: var(--obsidian);
+  background: none;
   color: var(--ash);
   font: 400 17px/1.55 var(--body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
 }
+main { background: var(--obsidian); }
 h1, h2, p { margin: 0; }
 h1, h2 { text-wrap: balance; }
 img, svg { display: block; }
@@ -130,7 +135,8 @@ a:hover { text-decoration-color: var(--bone); }
 .again:hover { text-decoration-color: var(--bone); }
 .again:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }
 
-/* the store line: text until Apple approves the app, then Apple's badge on this plate */
+/* the store line: plain text until Apple approves the app; then Apple's badge and the date on the plate below */
+.store-line { margin: 0; font: 900 24px/1.1 var(--display); letter-spacing: -.02em; color: var(--bone); }
 .store-plate { display: inline-flex; align-items: center; gap: 18px; margin: 0; padding: 14px 24px 15px 20px; border-radius: 22px; background: var(--coal); }
 .plate-txt { display: flex; flex-direction: column; gap: 4px; font: 900 22px/1 var(--display); letter-spacing: -.02em; color: var(--bone); white-space: nowrap; }
 .plate-txt small { font: 500 13px/1.2 var(--body); letter-spacing: 0; color: var(--smoke); }
@@ -374,13 +380,16 @@ a:hover { text-decoration-color: var(--bone); }
 .more { margin-top: 36px; font-size: 17px; }
 
 /* ===== End ===== */
-.end { padding-top: clamp(96px, 13vw, 176px); text-align: center; border-top: 1px solid var(--hairline); }
-.end h2 { font: 900 clamp(56px, 7.6vw, 96px)/.92 var(--display); letter-spacing: -.025em; color: var(--bone); }
+/* the closing colour block: obsidian on ember (4.78:1) */
+.end { padding-top: clamp(96px, 13vw, 176px); text-align: center; background: var(--ember); color: var(--obsidian); }
+.end h2 { font: 900 clamp(56px, 7.6vw, 96px)/.92 var(--display); letter-spacing: -.025em; color: var(--obsidian); }
+.end .stop { background: var(--obsidian); }
+.end .store-line { color: var(--obsidian); }
 .end .store { display: flex; justify-content: center; margin-top: 44px; }
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: clamp(88px, 11vw, 150px); padding: 24px 0 calc(32px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--hairline); font: 400 13px/1.5 var(--mono); color: var(--smoke); text-align: left; }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: clamp(88px, 11vw, 150px); padding: 24px 0 calc(32px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(15, 13, 10, .25); font: 400 13px/1.5 var(--mono); color: var(--obsidian); text-align: left; }
 .foot nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
-.foot a { color: var(--ash); text-decoration: none; }
-.foot a:hover { color: var(--bone); text-decoration: underline; }
+.foot a { color: var(--obsidian); text-decoration: none; }
+.foot a:hover { color: var(--obsidian); text-decoration: underline; }
 
 /* ===== Phone width ===== */
 @media (max-width: 899px) {
