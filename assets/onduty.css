@@ -349,7 +349,9 @@ a:hover { text-decoration-color: var(--bone); }
 .story { --bg: #0F0D0A; --fg: #FFFFFF; --sub: #CFC9C1; position: relative; z-index: 1; background: var(--bg); color: var(--fg); transition: background-color .6s ease, color .6s ease; }
 .story .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: 48px; }
 .story .grid > * { min-width: 0; }
-.step { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; max-width: 36rem; padding-block: 64px; }
+/* every chapter starts at one height, so the kicker and the headline hold still while paging; a taller
+   chapter (the recipes) runs on below */
+.step { min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-start; max-width: 36rem; padding-top: max(56px, calc(50svh - 250px)); padding-bottom: 64px; }
 .k { font: 600 15px/1 var(--body); text-transform: uppercase; letter-spacing: .04em; color: var(--sub); }
 .step h2 { margin-top: 14px; font: 900 clamp(40px, 4.2vw, 60px)/1 var(--display); letter-spacing: -.025em; color: inherit; }
 .step .body { margin-top: 18px; font-size: 18px; line-height: 1.55; color: var(--sub); max-width: 32em; text-wrap: pretty; }
