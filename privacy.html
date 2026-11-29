@@ -23,9 +23,10 @@
   <div class="card">
     <p><strong>In short:</strong> OnDuty has no account, no analytics, no advertising and no
     tracking. To deliver your alerts, OnDuty's relay keeps this iPhone's push address and hashed
-    copies of your link's keys, until you reset or delete your link, or until it is cleaned up
-    after it stops working or goes unused (see below). The text of your alerts passes through
-    and is never stored. Your alert history stays on your iPhone.</p>
+    copies of your link's keys, until you delete your link, or until it is cleaned up after it
+    stops working or goes unused (see below). Resetting the link replaces only its key. The text
+    of your alerts passes through and is never stored. Your alert history stays on your
+    iPhone.</p>
   </div>
 
   <h2>Who we are<span class="stop">.</span></h2>
@@ -55,9 +56,10 @@
     App Store build, when it was created, last updated and last used, and whether Apple has
     reported the push address as no longer valid.</li>
   </ul>
-  <p>The relay keeps this record until you reset your link (the old record is replaced by a new
-  one) or delete it in the app. Then it is deleted from the relay at once. Without that, the
-  relay deletes a record by itself:</p>
+  <p>The relay keeps this record until you delete your link in the app; then it is deleted from
+  the relay at once. Resetting the link replaces only the hash of its key (the old link stops
+  working at once) and keeps the rest of the record. Without a deletion, the relay deletes a
+  record by itself:</p>
   <ul>
     <li><strong>30 days after Apple reports that its push address no longer works</strong>, for
     example when an alert is sent to the link after OnDuty was deleted from the iPhone;</li>
@@ -107,7 +109,7 @@
   <h2>Deleting your data<span class="stop">.</span></h2>
   <ul>
     <li><strong>Reset link</strong> (Settings &gt; Your link): the old link stops working at
-    once and its record is replaced by a new one.</li>
+    once; the record keeps this iPhone's push address and gets the new key's hash.</li>
     <li><strong>Delete link</strong> (Settings &gt; Your link): the relay deletes the record at
     once. OnDuty will not receive alerts until you make a new link.</li>
     <li><strong>Delete the app:</strong> removes your history and settings from your iPhone.
