@@ -130,7 +130,7 @@ a:hover { text-decoration-color: var(--bone); }
 @keyframes blink { 50% { opacity: 0; } }
 
 /* the coaching hint: what to do, then what happened */
-.hint { margin-top: 0; min-height: 3em; font: 400 14px/1.5 var(--mono); color: var(--ash); max-width: 32ch; transition: opacity .25s ease; }
+.hint { margin-top: 0; min-height: 3em; font: 400 14px/1.5 var(--mono); color: var(--ash); max-width: 32ch; text-wrap: balance; transition: opacity .25s ease; }
 .again { all: unset; cursor: pointer; display: inline-block; margin-top: 10px; padding: 12px 0; font: 500 15px/1 var(--body); color: var(--bone); text-decoration: underline; text-decoration-color: rgba(207, 201, 193, .45); text-underline-offset: 4px; }
 .again:hover { text-decoration-color: var(--bone); }
 .again:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }
@@ -143,11 +143,11 @@ a:hover { text-decoration-color: var(--bone); }
 .facts { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 8px; font: 400 13px/1.4 var(--mono); color: var(--ash); }
 .facts li::before { content: "✓"; color: var(--bone); margin-right: 9px; }
 
-/* the repeats: three chips struck through 80 ms apart */
+/* the repeats: three times struck through 80 ms apart */
 .repeats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; font: 500 13px/1 var(--mono); color: var(--ash); }
 .repeats .rk { font: 600 12px/1 var(--body); text-transform: uppercase; letter-spacing: .04em; color: var(--smoke); margin-right: 4px; }
-.repeats s { position: relative; text-decoration: none; padding: 7px 11px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--hairline); font-variant-numeric: tabular-nums; transition: color .3s ease; }
-.repeats s::after { content: ""; position: absolute; left: 8px; right: 8px; top: 50%; height: 1.5px; margin-top: -.75px; border-radius: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform .32s var(--std); }
+.repeats s { position: relative; text-decoration: none; padding: 0 2px; box-shadow: none; font-variant-numeric: tabular-nums; transition: color .3s ease; }
+.repeats s::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; margin-top: -.75px; border-radius: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform .32s var(--std); }
 .repeats.done s { color: var(--smoke); }
 .repeats.done s::after { transform: scaleX(1); }
 .repeats s:nth-of-type(2), .repeats s:nth-of-type(2)::after { transition-delay: 80ms; }
@@ -319,6 +319,8 @@ a:hover { text-decoration-color: var(--bone); }
 
 /* Lock screen: night, silent, Sleep Focus */
 .s-lock { background: #000; }
+/* iOS shows the time once on the lock screen: in the big clock, not in the status bar */
+.scr:has(.s-lock.on) .sb-time { visibility: hidden; }
 .lk-date { position: absolute; top: 100px; left: 0; right: 0; text-align: center; font: 600 21px/1 var(--body); color: rgba(255, 255, 255, .86); }
 .lk-time { position: absolute; top: 122px; left: 0; right: 0; text-align: center; font: 700 108px/1 var(--body); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--bone); }
 .lk-focus { position: absolute; top: 250px; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font: 600 15px/1 var(--body); color: rgba(255, 255, 255, .72); }
@@ -399,7 +401,7 @@ a:hover { text-decoration-color: var(--bone); }
   .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "r" "l" "p" "h"; justify-items: center; row-gap: 28px; margin-top: 26px; }
   .side-l, .side-r, .hintcol { justify-self: center; width: auto; max-width: 100%; margin-top: 0; }
   .side-r { display: flex; flex-direction: column; align-items: center; }
-  .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 18px; }
+  .facts { display: grid; justify-content: center; text-align: left; gap: 8px; margin-top: 18px; }
   .term { font-size: 13.5px; }
   .phonecol { height: auto; }
   .hintcol { text-align: center; display: flex; flex-direction: column; align-items: center; }
