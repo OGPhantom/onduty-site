@@ -305,13 +305,16 @@
     setState("idle");
     phone.lock(clockText(new Date()));
     typed.textContent = ""; out.classList.add("off"); term.classList.add("typing");
+    // the first run is quick, so the phone rings at about 1.6 s, as its fade-in ends; a later run
+    // takes its time
+    const first = loops === 1, perChar = first ? 22 : 35;
     let i = 0;
     const type = () => {
-      if (i <= CMD.length) { typed.textContent = CMD.slice(0, i++); loopLater(35, type); return; }
+      if (i <= CMD.length) { typed.textContent = CMD.slice(0, i++); loopLater(perChar, type); return; }
       loopLater(160, () => { term.classList.remove("typing"); out.classList.remove("off"); });
-      loopLater(600, light);
+      loopLater(first ? 350 : 600, light);
     };
-    loopLater(500, type);
+    loopLater(first ? 150 : 500, type);
   }
   function engage() {
     if (engaged) return;

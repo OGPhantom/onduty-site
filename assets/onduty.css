@@ -110,7 +110,7 @@ a:hover { text-decoration-color: var(--bone); }
 [data-dev="hero"] { animation: phoneIn .7s var(--glide) .5s both; }
 @keyframes phoneIn { from { opacity: 0; transform: translateY(12px); } }
 /* the hint takes the phone's width without widening its column */
-.hintcol { width: 0; min-width: 100%; margin-top: 14px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hintcol { width: 0; min-width: 100%; margin-top: 14px; display: flex; flex-direction: column; align-items: center; text-align: center; animation: phoneIn .5s var(--glide) 1.2s both; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes fade { from { opacity: 0; } }
@@ -324,6 +324,11 @@ a:hover { text-decoration-color: var(--bone); }
 .lk-time { position: absolute; top: 122px; left: 0; right: 0; text-align: center; font: 700 108px/1 var(--body); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--bone); }
 .lk-focus { position: absolute; top: 250px; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font: 600 15px/1 var(--body); color: rgba(255, 255, 255, .72); }
 .lk-focus svg { width: 15px; height: 15px; fill: currentColor; }
+/* the torch and the camera, as iOS draws them at the bottom of every lock screen */
+.lk-btn { position: absolute; bottom: 50px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 255, 255, .14); display: grid; place-items: center; }
+.lk-btn.l { left: 46px; }
+.lk-btn.r { right: 46px; }
+.lk-btn svg { width: 22px; height: 22px; fill: var(--bone); }
 
 /* ===== Story: four chapters beside one sticky phone ===== */
 .story { --bg: #0F0D0A; --fg: #FFFFFF; --sub: #CFC9C1; position: relative; z-index: 1; background: var(--bg); color: var(--fg); transition: background-color .6s ease, color .6s ease; }
@@ -431,7 +436,7 @@ a:hover { text-decoration-color: var(--bone); }
 
 /* ===== Reduced motion, element by element ===== */
 @media (prefers-reduced-motion: reduce) {
-  .promise, .promise .ln, .rise, .panel, [data-dev="hero"] { animation: fade .3s ease both; }
+  .promise, .promise .ln, .rise, .panel, [data-dev="hero"], .hintcol { animation: fade .3s ease both; }
   .promise .ln, .tk.play *, .s-ticket.play * { animation: none !important; }
   /* the stop keeps an opacity-only breath, as the app does */
   .stop.urgent, .pstop.urgent { animation-name: urgentRM; }
