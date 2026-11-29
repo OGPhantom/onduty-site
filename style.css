@@ -116,8 +116,9 @@ ul, ol { padding-left: 22px; }
 li { margin-bottom: 6px; }
 strong { color: var(--bone); font-weight: 600; }
 
-a { color: var(--bone); text-decoration-color: var(--ember); text-underline-offset: 3px; overflow-wrap: anywhere; }
-a:hover { color: var(--ember); }
+/* links are bone with an ash underline; ember stays for what is urgent (as on the home page) */
+a { color: var(--bone); text-decoration-color: rgba(207, 201, 193, .45); text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+a:hover { text-decoration-color: var(--bone); }
 
 .lead { font-size: 19px; color: var(--ash); }
 
