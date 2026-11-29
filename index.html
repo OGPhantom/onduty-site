@@ -21,7 +21,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/InterDisplay-Black.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/onduty.css?v=c99c4271">
+<link rel="stylesheet" href="assets/onduty.css?v=6f96cf3c">
 </head>
 <body>
 <main id="landing">
@@ -34,22 +34,32 @@
         <nav><a href="support.html">Support</a><a href="api.html">API</a><a href="privacy.html">Privacy</a></nav>
       </header>
 
-      <h1 class="promise" aria-label="Your phone rings when prod breaks.">
-        <span class="ln" aria-hidden="true">Your phone<br class="m"> rings</span>
-        <span class="ln" aria-hidden="true">when<br class="m"> prod breaks<i class="stop urgent" data-stop></i></span>
-      </h1>
-      <p class="sub rise" style="--i:2">One request from any script, CI job or monitor, and your iPhone rings like an alarm clock. Even on silent.</p>
-
       <div class="stage" data-stage>
-        <div class="side side-l">
-          <div class="term rise" style="--i:3" data-term>
-            <p class="cmd" aria-label="curl -d title=Checkout down, then your OnDuty link"><span class="ps" aria-hidden="true">$</span><span class="typed" data-typed aria-hidden="true">curl -d 'title=Checkout down' \
+        <div class="copy">
+          <h1 class="promise" aria-label="Your phone rings when prod breaks.">
+            <span class="ln" aria-hidden="true">Your phone<br class="m"> rings</span>
+            <span class="ln" aria-hidden="true">when<br class="m"> prod breaks<i class="stop urgent" data-stop></i></span>
+          </h1>
+          <p class="sub rise" style="--i:2">One request from any script, CI job or monitor, and your iPhone rings like an alarm clock. Even on silent.</p>
+          <div class="side side-l">
+            <div class="term rise" style="--i:3" data-term>
+              <p class="cmd" aria-label="curl -d title=Checkout down, then your OnDuty link"><span class="ps" aria-hidden="true">$</span><span class="typed" data-typed aria-hidden="true">curl -d 'title=Checkout down' \
     $ONDUTY_URL</span><span class="caret" aria-hidden="true"></span></p>
-            <p class="out" data-out>{"ok":true,"level":"critical",…}</p>
+              <p class="out" data-out>{"ok":true,"level":"critical",…}</p>
+            </div>
+          </div>
+          <div class="side side-r rise" style="--i:4">
+            <div class="store"><p class="store-line">Coming to the App Store</p></div>
+            <ul class="facts">
+              <li>Rings through silent and Focus</li>
+              <li>No account</li>
+              <li>Alert text never stored</li>
+              <li>iPhone · iOS 26.1 or later</li>
+            </ul>
           </div>
         </div>
 
-        <div class="phonecol">
+        <div class="phonecol" data-phonecol>
           <div class="devwrap" data-dev="hero">
             <div class="dev">
               <span class="island"><svg class="isl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 9.4-4.9M18 11v5l1.6 2H9M10 21h4M3.5 3.5l17 17"/></svg><b class="isl-t">Silent</b></span>
@@ -142,22 +152,11 @@
               </div>
             </div>
           </div>
-        </div>
-
-        <div class="side side-r">
-          <div class="store rise" style="--i:3"><p class="store-line">Coming to the App Store</p></div>
-          <ul class="facts rise" style="--i:4">
-            <li>Rings through silent and Focus</li>
-            <li>No account</li>
-            <li>Alert text never stored</li>
-            <li>iPhone · iOS 26.1 or later</li>
-          </ul>
-        </div>
-
-        <div class="hintcol">
-          <p class="hint" data-hint aria-live="polite"></p>
-          <div class="repeats" data-heroRep hidden><span class="rk">Repeats</span><s>14:18</s><s>14:23</s><s>14:28</s></div>
-          <button class="again" type="button" data-again hidden>Ring again</button>
+          <div class="hintcol">
+            <p class="hint" data-hint aria-live="polite"></p>
+            <div class="repeats" data-heroRep hidden><span class="rk">Repeats</span><s>14:18</s><s>14:23</s><s>14:28</s></div>
+            <button class="again" type="button" data-again hidden>Ring again</button>
+          </div>
         </div>
       </div>
     </div>
@@ -270,6 +269,6 @@
     </div>
   </section>
 </main>
-<script src="assets/onduty.js?v=13d9466b"></script>
+<script src="assets/onduty.js?v=ff301908"></script>
 </body>
 </html>

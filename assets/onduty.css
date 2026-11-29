@@ -1,6 +1,6 @@
-/* OnDuty landing (index.html only). "Ember", the app's own look (OnDuty docs/design.md), on the
-   Cron structure: a centred display line, the product floating on obsidian and bleeding off the fold.
-   Dark only. The text pages keep style.css. */
+/* OnDuty landing (index.html only). "Ember", the app's own look (OnDuty docs/design.md), on
+   Detent's structure: the promise on the left, the product ringing on the right, both on the first
+   screen. Dark only. The text pages keep style.css. */
 
 @font-face {
   font-family: "Inter Display";
@@ -79,45 +79,42 @@ a:hover { text-decoration-color: var(--bone); }
 .site nav a:hover { color: var(--bone); }
 
 /* ===== Hero ===== */
-.hero { position: relative; z-index: 2; --H: 600px; }
+/* Two columns, as Detent's: the promise, the curl and the store line on the container's left edge;
+   the phone on the right, as big as the story's phone or bigger, the hint centred under it */
+.hero { position: relative; z-index: 2; }
 .hero > .wrap { min-height: 100svh; display: flex; flex-direction: column; }
+.stage {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: clamp(40px, 5vw, 88px);
+  align-items: center;
+  padding-bottom: clamp(12px, 2.4vh, 28px);
+}
+.copy { min-width: 0; container-type: inline-size; }
 .promise {
-  /* capped by the height as well as the width, so the whole phone and its slider fit the first screen */
-  --h1: clamp(52px, min(10vw, 12.5vh), 132px);
-  --pw: 100%;
-  width: var(--pw);
-  margin: clamp(8px, 2.2vh, 32px) auto 0;
-  text-align: center;
+  /* capped by the height (the phone and its slider fit the first screen) and by the column, so the
+     promise always sets in two lines: "when prod breaks" plus the stop is 8.52 x the font size */
+  --h1: clamp(52px, min(7.2vw, 11.5vh, 11.4cqi), 106px);
   font: 900 var(--h1)/.95 var(--display);
   letter-spacing: -.021em;
   color: var(--bone);
 }
-.promise .ln { display: block; }
+.promise .ln { display: block; white-space: nowrap; }
 .promise br.m { display: none; }
-.sub { margin: clamp(14px, 2.6vh, 26px) auto 0; max-width: 46ch; text-align: center; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: var(--ash); text-wrap: balance; }
+.sub { margin-top: clamp(14px, 2.4vh, 22px); max-width: 34ch; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: var(--ash); text-wrap: balance; }
+.side-l { margin-top: clamp(20px, 3.6vh, 36px); }
+.side-r { margin-top: clamp(20px, 3.6vh, 36px); }
+.phonecol { display: flex; flex-direction: column; align-items: center; }
+[data-dev="hero"] { animation: phoneIn .7s var(--glide) .5s both; }
+@keyframes phoneIn { from { opacity: 0; transform: translateY(12px); } }
+/* the hint takes the phone's width without widening its column */
+.hintcol { width: 0; min-width: 100%; margin-top: 14px; display: flex; flex-direction: column; align-items: center; text-align: center; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes fade { from { opacity: 0; } }
 .promise .ln, .rise { animation: rise .42s var(--rise) both; animation-delay: calc(var(--i, 0) * 70ms + 60ms); }
 .promise .ln + .ln { --i: 1; }
-
-.stage {
-  /* as tall as the phone column, so the hint's bottom can meet the slider's on any window */
-  flex: none;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  grid-template-areas: "l p r" "h p r";
-  column-gap: clamp(28px, 4.4vw, 72px);
-  margin-top: clamp(16px, 3vh, 36px);
-}
-.side-l { grid-area: l; justify-self: end; width: min(100%, 352px); margin-top: calc(var(--H) * .26); }
-/* the hint's bottom lines up with the slider's (.915 H); what comes after an answer grows upward */
-.hintcol { grid-area: h; justify-self: end; align-self: end; width: min(100%, 352px); margin-bottom: calc(var(--H) * .02); }
-.side-r { grid-area: r; justify-self: start; width: min(100%, 320px); margin-top: calc(var(--H) * .26); }
-.phonecol { grid-area: p; height: calc(var(--H) * .93); }
-[data-dev="hero"] { --s: .67; animation: phoneIn .7s var(--glide) .5s both; }
-@keyframes phoneIn { from { opacity: 0; transform: translateY(12px); } }
 
 /* the terminal line: cause */
 .term { font: 400 15px/1.6 var(--mono); color: var(--ash); }
@@ -130,7 +127,7 @@ a:hover { text-decoration-color: var(--bone); }
 @keyframes blink { 50% { opacity: 0; } }
 
 /* the coaching hint: what to do, then what happened */
-.hint { margin-top: 0; min-height: 3em; font: 400 14px/1.5 var(--mono); color: var(--ash); max-width: 32ch; text-wrap: balance; transition: opacity .25s ease; }
+.hint { min-height: 3em; font: 400 14px/1.5 var(--mono); color: var(--ash); text-wrap: balance; transition: opacity .25s ease; }
 .again { all: unset; cursor: pointer; display: inline-block; margin-top: 10px; padding: 12px 0; font: 500 15px/1 var(--body); color: var(--bone); text-decoration: underline; text-decoration-color: rgba(207, 201, 193, .45); text-underline-offset: 4px; }
 .again:hover { text-decoration-color: var(--bone); }
 .again:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }
@@ -140,7 +137,8 @@ a:hover { text-decoration-color: var(--bone); }
 .store-plate { display: inline-flex; align-items: center; gap: 18px; margin: 0; padding: 14px 24px 15px 20px; border-radius: 22px; background: var(--coal); }
 .plate-txt { display: flex; flex-direction: column; gap: 4px; font: 900 22px/1 var(--display); letter-spacing: -.02em; color: var(--bone); white-space: nowrap; }
 .plate-txt small { font: 500 13px/1.2 var(--body); letter-spacing: 0; color: var(--smoke); }
-.facts { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 8px; font: 400 13px/1.4 var(--mono); color: var(--ash); }
+/* the facts wrap two by two (the width fits two of them, never three) */
+.facts { list-style: none; max-width: 440px; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 13px/1.4 var(--mono); color: var(--ash); }
 .facts li::before { content: "✓"; color: var(--bone); margin-right: 9px; }
 
 /* the repeats: three times struck through 80 ms apart */
@@ -327,7 +325,7 @@ a:hover { text-decoration-color: var(--bone); }
 .lk-focus svg { width: 15px; height: 15px; fill: currentColor; }
 
 /* ===== Story: four chapters beside one sticky phone ===== */
-.story { --bg: #0F0D0A; --fg: #FFFFFF; --sub: #CFC9C1; position: relative; z-index: 1; padding-top: var(--bleed, 0px); background: var(--bg); color: var(--fg); transition: background-color .6s ease, color .6s ease; }
+.story { --bg: #0F0D0A; --fg: #FFFFFF; --sub: #CFC9C1; position: relative; z-index: 1; background: var(--bg); color: var(--fg); transition: background-color .6s ease, color .6s ease; }
 .story .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: 48px; }
 .story .grid > * { min-width: 0; }
 .step { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; max-width: 36rem; padding-block: 64px; }
@@ -395,17 +393,21 @@ a:hover { text-decoration-color: var(--bone); }
 
 /* ===== Phone width ===== */
 @media (max-width: 899px) {
-  .promise { --h1: clamp(44px, 13.4vw, 104px); animation: rise .42s var(--rise) .06s both; }
-  .promise .ln { display: inline; animation: none; }
+  /* one column: the promise, the curl, then the phone ringing on the first screen, the hint,
+     and the store line with the facts last */
+  .stage { flex: none; grid-template-columns: minmax(0, 1fr); grid-template-areas: "t" "s" "l" "p" "h" "r"; justify-items: center; text-align: center; padding-bottom: 0; }
+  .copy, .phonecol { display: contents; }
+  .promise { grid-area: t; --h1: clamp(44px, 13.4vw, 104px); margin-top: 8px; animation: rise .42s var(--rise) .06s both; }
+  .promise .ln { display: inline; white-space: normal; animation: none; }
   .promise br.m { display: inline; }
-  .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "r" "l" "p" "h"; justify-items: center; row-gap: 28px; margin-top: 26px; }
-  .side-l, .side-r, .hintcol { justify-self: center; width: auto; max-width: 100%; margin-top: 0; }
-  .side-r { display: flex; flex-direction: column; align-items: center; }
-  .facts { display: grid; justify-content: center; text-align: left; gap: 8px; margin-top: 18px; }
+  .sub { grid-area: s; margin-top: 14px; max-width: 46ch; }
+  .side-l { grid-area: l; margin-top: 22px; max-width: 100%; text-align: left; }
+  [data-dev="hero"] { grid-area: p; margin-top: 24px; }
+  .hintcol { grid-area: h; width: auto; min-width: 0; max-width: 100%; margin-top: 14px; }
+  .hint { max-width: 32ch; }
+  .side-r { grid-area: r; margin-top: 26px; display: flex; flex-direction: column; align-items: center; }
+  .facts { justify-content: center; gap: 6px 16px; margin-top: 16px; }
   .term { font-size: 13.5px; }
-  .phonecol { height: auto; }
-  .hintcol { text-align: center; display: flex; flex-direction: column; align-items: center; }
-  .hint { margin-top: 0; }
   .repeats { justify-content: center; }
   .story .grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .sticky { display: none; }

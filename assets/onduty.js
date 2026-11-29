@@ -260,7 +260,7 @@
   }
 
   /* ---------- hero: curl types, the phone lights and rings until the visitor slides ---------- */
-  const hero = $("[data-hero]"), heroWrap = $('[data-dev="hero"]'), stage = $("[data-stage]");
+  const hero = $("[data-hero]"), heroWrap = $('[data-dev="hero"]');
   const story = $("[data-story]");
   // a pristine copy of the phone for the story, taken before the hero's phone starts changing
   const DEV_HTML = $(heroWrap, ".dev").outerHTML;
@@ -360,18 +360,12 @@
 
   if (reduce) { light(); } else { cycle(); }
 
-  /* size: the phone's height follows the window; only its home bar and bottom bezel cross the fold,
-     so the slider is always on the first screen */
+  /* size: the phone's height follows the window, the whole phone and the hint under it on the first
+     screen; never smaller than the story's phone (storyH), so the hero shows the product at full size */
   const wide = () => innerWidth >= 900;
   function sizeHero() {
-    let h;
-    if (wide()) {
-      const top = stage.getBoundingClientRect().top + scrollY;
-      h = clamp((innerHeight - top - 14) / .93, 380, 640);
-    } else h = Math.min(620, innerWidth * 1.52);
-    hero.style.setProperty("--H", h.toFixed(1) + "px");
+    const h = wide() ? clamp(innerHeight - 150, 420, 660) : Math.min(620, innerWidth * 1.52);
     heroWrap.style.setProperty("--s", (h / 894).toFixed(4));
-    story.style.setProperty("--bleed", wide() ? Math.round(h * .07 + 24) + "px" : "0px");
   }
 
   /* ---------- story: four chapters beside one phone ---------- */
