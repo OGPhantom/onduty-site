@@ -7,10 +7,11 @@ JavaScript with no build step, no framework and no external requests; served by 
 from the `main` branch root.
 
 - `index.html` with `assets/onduty.css` and `assets/onduty.js`: the landing, with the app's
-  screens rebuilt in HTML at their real size (a live ringing screen with a working slide to stop,
-  and four chapters beside one phone).
+  screens rebuilt in HTML at their real size (a live demo where a curl rings the phone and a
+  working slide to stop opens the ticket, then four product sections under sticky tabs).
 - `support.html`, `privacy.html`, `api.html` with `style.css`: the text pages.
 - `img/og.png`: the link preview, 1200 x 630.
 
-The heading font is Inter Display Black, self-hosted under the SIL Open Font License
-(`fonts/OFL.txt`).
+The landing's headings use Newsreader (`fonts/Newsreader.woff`, licence `fonts/OFL-Newsreader.txt`);
+the wordmark and the text pages use Inter Display Black (`fonts/OFL.txt`). Both are self-hosted
+under the SIL Open Font License.

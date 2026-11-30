@@ -1,7 +1,15 @@
-/* OnDuty landing (index.html only). "Ember", the app's own look (OnDuty docs/design.md), on
-   Detent's structure: the promise on the left, the product ringing on the right, both on the first
-   screen. Dark only. The text pages keep style.css. */
+/* OnDuty landing (index.html only), rebuilt 30 Nov 2026 on Refero's "Incident" (incident.io): a white
+   page, cream panels with sand cards, a light display serif over a sans body, one ember band. The
+   identity stays OnDuty's: ember, the wordmark, the app's own dark screens. Spec: OnDuty
+   docs/site-design.md. The text pages keep style.css. */
 
+@font-face {
+  font-family: "Newsreader";
+  src: url("../fonts/Newsreader.woff") format("woff");
+  font-weight: 300 500;
+  font-style: normal;
+  font-display: swap;
+}
 @font-face {
   font-family: "Inter Display";
   src: url("../fonts/InterDisplay-Black.woff2") format("woff2");
@@ -11,7 +19,19 @@
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+  /* the page */
+  --paper: #FFFFFF;
+  --cream: #F6F3EE;
+  --sand: #EEE7DC;
+  --ink: #0F0D0A;
+  --stone: #5C564E;
+  --rule: rgba(15, 13, 10, .12);
+  --ember: #E8401F;
+  /* ember for small text on paper and cream (4.7:1 on cream, 5.2:1 on paper); fills keep --ember */
+  --ember-ink: #C93516;
+  --shadow-md: rgba(15, 13, 10, .02) 0 8px 15px -3px, rgba(15, 13, 10, .04) 0 4px 6px -2px;
+  /* the app's screens ("Ember", dark), drawn inside the phone */
   --obsidian: #0F0D0A;
   --coal: #171411;
   --char: #211D18;
@@ -19,161 +39,405 @@
   --bone: #FFFFFF;
   --ash: #CFC9C1;
   --smoke: #8F877D;
-  --ember: #E8401F;
   --amber: #F2B544;
+  --serif: "Newsreader", ui-serif, Georgia, serif;
   --display: "Inter Display", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  /* one motion grammar with the app: an 8 px rise and fade, staggered 70 ms */
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --rise: cubic-bezier(.3, 1.3, .5, 1);
   --pop: cubic-bezier(.3, 1.4, .5, 1);
   --glide: cubic-bezier(.22, 1, .36, 1);
   --std: cubic-bezier(.4, 0, .2, 1);
   --snappy: cubic-bezier(.2, .9, .3, 1);
-  --settle: cubic-bezier(.25, 1, .5, 1);
   --sine: cubic-bezier(.37, 0, .63, 1);
+  /* incident.io's own motion (site-design.md §3): reveals, small state changes, hovers */
+  --reveal: .5s cubic-bezier(.2, 0, 0, 1);
+  --ui: .3s cubic-bezier(.25, .1, .35, 1);
+  --hover: .15s cubic-bezier(.4, 0, .2, 1);
+  /* the route's dot: eases out of the script, keeps pace through the relay and Apple, settles into the phone */
+  --travel: cubic-bezier(.65, 0, .35, 1);
   --gl: max(24px, env(safe-area-inset-left, 0px));
   --gr: max(24px, env(safe-area-inset-right, 0px));
+  /* panels sit this far from the window's edge, and this far apart */
+  --inset: 16px;
+  /* inside a panel */
+  --pad: clamp(24px, 5vw, 72px);
+  /* a panel's side padding: its content starts on the header's 1152 px frame wherever the window is wide
+     enough (16 px of inset plus this equals the header's gutter from about 1232 px up) */
+  --padx: clamp(24px, calc(50vw - 592px), 72px);
 }
 
 * { box-sizing: border-box; }
-/* the overscroll matches the page: obsidian above the header, ember below the footer. Safari paints
-   the rubber band in the root's background colour only (a gradient there reads as #1E1E1E), so the
-   script turns it ember while the end block is on screen; main keeps the page itself obsidian. */
-html { -webkit-text-size-adjust: 100%; background: var(--obsidian); }
-html.at-end { background: var(--ember); }
+html { -webkit-text-size-adjust: 100%; background: var(--paper); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body {
   margin: 0;
-  background: none;
-  color: var(--ash);
-  font: 400 17px/1.55 var(--body);
+  background: var(--paper);
+  color: var(--stone);
+  font: 400 18px/1.55 var(--body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
 }
-main { background: var(--obsidian); }
-h1, h2, p { margin: 0; }
-h1, h2 { text-wrap: balance; }
+h1, h2, h3, p { margin: 0; }
+ol { margin: 0; padding: 0; list-style: none; }
 img, svg { display: block; }
 [hidden] { display: none !important; }
 .wrap { max-width: 1200px; margin: 0 auto; padding-left: var(--gl); padding-right: var(--gr); }
 
-/* Links are bone with an ash underline; ember stays for what is urgent */
-a { color: var(--bone); text-decoration: underline; text-decoration-color: rgba(207, 201, 193, .45); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color .15s ease; }
-a:hover { text-decoration-color: var(--bone); }
-:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; border-radius: 4px; }
+a { color: var(--ink); text-decoration: underline; text-decoration-color: rgba(15, 13, 10, .35); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color var(--hover), color var(--hover); }
+a:hover { text-decoration-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
 
-/* The ember stop: a circle .13 x the font size, its bottom on the baseline, .03 x the size after the word */
+/* The ember stop: a circle, its bottom on the baseline */
 .stop, .pstop { display: inline-block; width: .13em; height: .13em; margin-left: .03em; border-radius: 50%; background: var(--ember); vertical-align: baseline; }
 .stop.urgent, .pstop.urgent { animation: urgent 1s var(--sine) infinite; }
 .stop.breathe, .pstop.breathe { animation: breathe 3.2s var(--sine) infinite; }
-@keyframes urgent { 50% { opacity: .3; transform: scale(1.2); } }
+/* the stop stays solid ember while a halo pulses round it (a faded stop reads as the wrong colour) */
+@keyframes urgent { 50% { box-shadow: 0 0 0 .05em rgba(232, 64, 31, .28); transform: scale(1.1); } }
 @keyframes breathe { 50% { opacity: .4; transform: scale(.82); } }
 
-/* ===== Header ===== */
-.site { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; padding-block: 20px; }
-/* the wordmark with the icon's stop (.2 em at small sizes); the icon itself is the word "On duty." */
-.wordmark { display: inline-block; padding-block: 5px; font: 900 22px/1 var(--display); letter-spacing: -.02em; color: var(--bone); text-decoration: none; }
-.wordmark .stop { width: .2em; height: .2em; }
-.site nav { display: flex; gap: 22px; font-size: 15px; font-weight: 500; }
-.site nav a { color: var(--ash); text-decoration: none; padding: 8px 0; }
-.site nav a:hover { color: var(--bone); }
+/* Headings: Newsreader, light, optical size fixed at display */
+.promise, .h2, .h3 { font-family: var(--serif); font-weight: 300; color: var(--ink); text-wrap: balance; }
+/* the serif's own full stop is a small round dot near .1 em: the ember stop takes its size */
+.promise .stop, .h2 .stop { width: .095em; height: .095em; margin-left: .035em; }
 
-/* ===== Hero ===== */
-/* Two columns, as Detent's: the promise, the curl and the App Store plate on the container's left edge;
-   the phone on the right, as big as the story's phone or bigger, the hint centred under it */
-.hero { position: relative; z-index: 2; }
-.hero > .wrap { min-height: 100svh; display: flex; flex-direction: column; }
-.stage {
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: clamp(40px, 5vw, 88px);
-  align-items: center;
-  padding-bottom: clamp(12px, 2.4vh, 28px);
-}
-.copy { min-width: 0; container-type: inline-size; }
+/* ===== Header (not sticky) ===== */
+.site { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; padding-top: 12px; padding-bottom: 12px; }
+/* the wordmark with the icon's stop (.2 em at small sizes); the icon itself is the word "On duty." */
+.wordmark { display: inline-block; padding-block: 5px; font: 900 22px/1 var(--display); letter-spacing: -.02em; color: var(--ink); text-decoration: none; }
+.wordmark .stop { width: .2em; height: .2em; }
+.site nav { display: flex; gap: 28px; font: 500 15px/1 var(--body); }
+.site nav a { padding: 15px 0; color: var(--ink); text-decoration: none; }
+.site nav a:hover { text-decoration: underline; text-decoration-color: var(--rule); }
+
+/* ===== Hero: centred promise ===== */
+.hero-copy { padding-top: clamp(20px, 4.5vh, 56px); text-align: center; }
 .promise {
-  /* capped by the height (the phone and its slider fit the first screen) and by the column, so the
-     promise always sets in two lines: "when prod breaks" plus the stop is 8.52 x the font size */
-  --h1: clamp(52px, min(7.2vw, 11.5vh, 11.4cqi), 106px);
-  font: 900 var(--h1)/.95 var(--display);
-  letter-spacing: -.021em;
-  color: var(--bone);
+  /* two lines at every width: each line is kept whole, and the size is capped by the window's
+     width (the longer line, "when prod breaks" and the stop, is 7.6 x the size) and by its height */
+  font-size: min(96px, 11vh, calc((100vw - var(--gl) - var(--gr)) / 7.7));
+  line-height: 1.02;
+  letter-spacing: -.025em;
 }
 .promise .ln { display: block; white-space: nowrap; }
-.promise br.m { display: none; }
-.sub { margin-top: clamp(14px, 2.4vh, 22px); max-width: 34ch; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: var(--ash); text-wrap: balance; }
-.side-l { margin-top: clamp(20px, 3.6vh, 36px); }
-.side-r { margin-top: clamp(20px, 3.6vh, 36px); }
-.phonecol { display: flex; flex-direction: column; align-items: center; }
-/* .67 without the script; sizeHero sets the real scale */
-[data-dev="hero"] { --s: .67; animation: phoneIn .7s var(--glide) .5s both; }
-@keyframes phoneIn { from { opacity: 0; transform: translateY(12px); } }
-/* the hint takes the phone's width without widening its column */
-.hintcol { position: relative; width: 0; min-width: 100%; margin-top: 14px; display: flex; flex-direction: column; align-items: center; text-align: center; animation: phoneIn .5s var(--glide) 1.2s both; }
-/* what an answer adds (the repeats, Ring again) has its room kept under the hint from the start, so
-   the phone stays put when it opens the ticket and sizeHero fits that payoff on the first screen */
-.after { align-self: stretch; min-height: 60px; display: flex; flex-direction: column; align-items: center; }
-.after .repeats { margin-top: 10px; }
-.after .again { margin-top: 4px; padding: 9px 0; }
+.sub { max-width: 35em; margin: clamp(16px, 2.6vh, 24px) auto 0; font-size: clamp(17px, 1.4vw, 19px); line-height: 1.5; color: var(--stone); text-wrap: balance; }
+.hero-copy .store { display: flex; justify-content: center; margin-top: clamp(22px, 3.6vh, 36px); }
 
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+/* the hero lifts in once; the phone's own screens take over from there */
+@keyframes lift { from { opacity: 0; transform: translateY(12px); } }
 @keyframes fade { from { opacity: 0; } }
-.promise .ln, .rise { animation: rise .42s var(--rise) both; animation-delay: calc(var(--i, 0) * 70ms + 60ms); }
-.promise .ln + .ln { --i: 1; }
+/* incident.io also clears a slight blur on its hero copy */
+@keyframes unblur { from { filter: blur(4px); } }
+.stage-pnl { animation: lift var(--reveal) both; }
+.hero-copy > * { animation: lift var(--reveal) both, unblur 1s cubic-bezier(.2, 0, 0, 1) both; }
+.hero-copy .sub { animation-delay: .07s; }
+.hero-copy .store { animation-delay: .14s; }
+.stage-pnl { animation-delay: .22s; }
 
-/* the terminal line: cause */
-.term { font: 400 15px/1.6 var(--mono); color: var(--ash); }
+/* ===== Panels and cards ===== */
+.pnl { margin-left: var(--inset); margin-right: var(--inset); border-radius: 20px; background: var(--cream); }
+.sand { border-radius: 12px; background: var(--sand); }
+.card { border-radius: 12px; background: var(--paper); box-shadow: var(--shadow-md), 0 0 0 1px var(--rule); }
+
+/* ===== Hero stage: the curl, its route, the phone ===== */
+/* the hero is a cream panel with the collage in a sand card, like every panel below it; the card sits on
+   the page's 1152 px frame (the header's, the route's, the panels' copy and visuals, the footer's) */
+.stage-pnl { margin-top: clamp(28px, 4.5vh, 48px); padding: clamp(16px, 2.8vw, 40px); }
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 560px) auto;
+  justify-content: center;
+  align-items: start;
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: clamp(20px, 2.4vw, 36px) clamp(16px, 4vw, 56px) clamp(28px, 3.6vw, 52px);
+}
+/* the route's hairline, drawn by the script between the cards it joins */
+.hop-path { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hop-path path { fill: none; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.hop-path .base { stroke: rgba(15, 13, 10, .2); stroke-dasharray: 2 4; }
+.hop-path .lit { stroke: rgba(15, 13, 10, .62); stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--ui); }
+.hop-path .lit.on { stroke-dashoffset: 0; }
+/* the hint's hairline to the knob shows only once there is a knob to slide */
+.hop-path .s5b { transition: opacity var(--ui); }
+[data-state="idle"] .hop-path .s5b { opacity: 0; }
+.hop-path.instant .lit { transition: none; }
+/* the terminal's top is level with the phone's, so the whole route sits in the first viewport */
+.flow { position: relative; z-index: 1; align-self: start; padding: 0 clamp(32px, 4vw, 64px) 0 0; }
+
+/* the terminal card: the whole command is laid out from the first frame and only the part not typed
+   yet is hidden, so nothing moves while it types; its size follows the card's width */
+.term { max-width: 480px; container-type: inline-size; }
+.term-bar { display: flex; gap: 6px; padding: 14px 16px 0; }
+.term-bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(15, 13, 10, .12); }
+/* "$ curl -d 'title=Checkout down' \" is 32.6 characters wide */
+.term-body { padding: 12px 18px 18px; font: 400 min(15px, calc((100cqi - 36px) / 20)) / 1.65 var(--mono); color: var(--ink); }
 .term p { white-space: pre; }
-.term .ps { color: var(--smoke); margin-right: 10px; }
-.term .out { margin-top: 8px; color: var(--smoke); transition: opacity .3s ease; }
+.term .ps { margin-right: .6em; color: var(--stone); }
+.term .out { margin-top: 6px; color: var(--stone); transition: opacity var(--ui); }
 .term .out.off { opacity: 0; }
 .term .rest { visibility: hidden; }
-.term .caret { display: none; width: .55em; height: 1.1em; margin: 0 calc(-.55em - 1px) 0 1px; vertical-align: -.18em; background: var(--ash); animation: blink 1s steps(1) infinite; }
+.term .caret { display: none; width: .55em; height: 1.1em; margin: 0 calc(-.55em - 1px) 0 1px; vertical-align: -.18em; background: var(--ink); animation: blink 1s steps(1) infinite; }
 .term.typing .caret { display: inline-block; }
 @keyframes blink { 50% { opacity: 0; } }
 
-/* the coaching hint: what to do, then what happened */
-.hint { min-height: 3em; font: 400 14px/1.5 var(--mono); color: var(--ash); text-wrap: balance; transition: opacity .25s ease; }
-.again { all: unset; cursor: pointer; display: inline-block; margin-top: 10px; padding: 12px 0; font: 500 15px/1 var(--body); color: var(--bone); text-decoration: underline; text-decoration-color: rgba(207, 201, 193, .45); text-underline-offset: 4px; }
-.again:hover { text-decoration-color: var(--bone); }
-.again:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }
+/* the hops: small white chips that light up in the order the request travels */
+.hops { display: grid; justify-items: start; gap: 14px; margin-top: 28px; }
+.hop {
+  display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 15px 0 11px;
+  border-radius: 6px; background: var(--paper); box-shadow: var(--shadow-md), 0 0 0 1px var(--rule);
+  font: 500 15px/1 var(--body); color: var(--stone); white-space: nowrap;
+  opacity: .75; transition: opacity var(--ui), color var(--ui), transform var(--ui);
+}
+.hop:nth-child(2) { margin-left: 32px; }
+.hop:nth-child(3) { margin-left: 64px; }
+.hop svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: color var(--ui); }
+.hop svg.ic-alarm, .fm-ic svg.ic-alarm { fill: currentColor; stroke: none; }
+.hop svg.ic-alarm .hand, .fm-ic svg.ic-alarm .hand { fill: none; stroke: var(--paper); stroke-width: 2.2; }
+.hop b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.hop b[data-hop-sent] { display: inline-block; }
+.hop.lit { opacity: 1; color: var(--ink); }
+/* the one ember mark: the alarm that rang */
+.hop[data-hop="alarm"].lit svg { color: var(--ember); }
+/* On it only appears once the visitor answers; its room is kept */
+.hop[data-hop="onit"] { opacity: 0; transform: translateY(6px); }
+.hop[data-hop="onit"].lit { opacity: 1; transform: none; }
+
+/* the phone and the hint under it */
+.phonecol { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
+/* .67 without the script; sizeAll sets the real scale */
+[data-dev="hero"] { --s: .67; }
+/* the hint, the repeats and Ring again: on wide screens the left column's last beat, level with the
+   phone's slide (onduty.css at 900 px); in one column under the phone, at its width */
+.hintcol { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+/* two lines kept, so the answer's two lines move nothing; the answer breaks where its sentences do */
+.hint { min-height: 3em; font: 400 15px/1.5 var(--body); color: var(--stone); text-wrap: balance; white-space: pre-line; transition: opacity var(--ui); }
+/* what an answer adds (the repeats, Ring again) has its room kept from the start */
+.after { align-self: stretch; min-height: 68px; display: flex; flex-direction: column; align-items: center; }
+.after .repeats { margin-top: 10px; }
+.after .again { margin-top: 0; padding: 15px 12px; }
+.again { all: unset; cursor: pointer; display: inline-block; padding: 12px 0; font: 500 15px/1 var(--body); color: var(--ink); text-decoration: underline; text-decoration-color: rgba(15, 13, 10, .35); text-underline-offset: 4px; }
+.again:hover { text-decoration-color: var(--ink); }
+.again:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* the repeats: three times struck through 80 ms apart */
+.repeats { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font: 500 13px/1 var(--mono); color: var(--ink); }
+.repeats .rk, .reps .rk { font: 500 13px/1 var(--body); text-transform: uppercase; letter-spacing: .04em; color: var(--stone); }
+.repeats .rk { margin-right: 4px; }
+.repeats s, .reps s { position: relative; text-decoration: none; padding: 0 2px; font-variant-numeric: tabular-nums; transition: color var(--ui); }
+.repeats s::after, .reps s::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; margin-top: -.75px; border-radius: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform var(--ui); }
+.repeats.done s, .reps.done s { color: var(--stone); }
+.repeats.done s::after, .reps.done s::after { transform: scaleX(1); }
+.repeats s:nth-of-type(2), .repeats s:nth-of-type(2)::after, .reps s:nth-of-type(2), .reps s:nth-of-type(2)::after { transition-delay: 80ms; }
+.repeats s:nth-of-type(3), .repeats s:nth-of-type(3)::after, .reps s:nth-of-type(3), .reps s:nth-of-type(3)::after { transition-delay: 160ms; }
 
 /* the App Store button (Detent's plate, 24 Nov 2026): Apple's badge exactly as Apple ships it, on a
-   bone plate with one line beside it; the whole plate is the link. 13 px round the badge is the
-   clear space Apple asks for (a quarter of its 51 px). */
-.store-plate { display: inline-flex; align-items: center; gap: 18px; padding: 13px 24px 13px 13px; border-radius: 22px; background: var(--bone); color: var(--obsidian); text-decoration: none; text-align: left; transition: background-color .15s ease; }
-a.store-plate:hover { background: #F6F3EE; }
+   plate with one line beside it; the whole plate is the link. 13 px round the badge is the clear
+   space Apple asks for (a quarter of its 51 px). Cream on the white page, white on a cream panel. */
+.store-plate { display: inline-flex; align-items: center; gap: 18px; padding: 13px 24px 13px 13px; border-radius: 22px; background: var(--cream); color: var(--ink); text-decoration: none; text-align: left; transition: background-color var(--hover); }
+a.store-plate:hover { background: var(--sand); }
 /* until Apple approves the app the plate carries OnDuty's own icon and is not a link (Apple's badge
    only for an app on sale); <html data-store="out"> swaps in the badge and "Out now" */
 [data-store="soon"] .plate-out, [data-store="out"] .plate-soon { display: none; }
 .store-plate .plate-icon { width: 51px; height: 51px; border-radius: 11.5px; }
-.store-plate:focus-visible { outline: 3px solid var(--bone); outline-offset: 3px; }
+.store-plate:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .store-plate img { display: block; width: auto; height: 51px; }
 .plate-date { display: flex; flex-direction: column; gap: 3px; font: 900 16px/1.1 var(--display); letter-spacing: -.01em; white-space: nowrap; }
-.plate-date small { font: 500 13px/1.2 var(--body); letter-spacing: 0; color: rgba(15, 13, 10, .62); }
-/* the API is the one other thing to do, under the plate at the end */
-.store-link { display: inline-block; font: 500 15px/1.4 var(--body); }
+.plate-date small { font: 500 13px/1.2 var(--body); letter-spacing: 0; color: var(--stone); }
 
-/* the repeats: three times struck through 80 ms apart */
-.repeats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; font: 500 13px/1 var(--mono); color: var(--ash); }
-.repeats .rk { font: 600 12px/1 var(--body); text-transform: uppercase; letter-spacing: .04em; color: var(--smoke); margin-right: 4px; }
-.repeats s { position: relative; text-decoration: none; padding: 0 2px; box-shadow: none; font-variant-numeric: tabular-nums; transition: color .3s ease; }
-.repeats s::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; margin-top: -.75px; border-radius: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform .32s var(--std); }
-.repeats.done s { color: var(--smoke); }
-.repeats.done s::after { transform: scaleX(1); }
-.repeats s:nth-of-type(2), .repeats s:nth-of-type(2)::after { transition-delay: 80ms; }
-.repeats s:nth-of-type(3), .repeats s:nth-of-type(3)::after { transition-delay: 160ms; }
+/* ===== Route: from one request to a ringing phone ===== */
+.flowmap { padding-top: clamp(96px, 12vw, 168px); padding-bottom: clamp(88px, 11vw, 152px); text-align: center; }
+.h2 { font-size: clamp(40px, 5.4vw, 72px); line-height: 1.04; letter-spacing: -.022em; }
+/* two lines at every width: "to a ringing phone" is 7.4 x the size */
+.flowmap .h2 { font-size: clamp(30px, calc((100vw - 48px) / 7.6), 72px); }
+.fm-cards { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 56px; margin-top: clamp(48px, 6vw, 80px); text-align: left; }
+.fm-card { position: relative; display: flex; flex-direction: column; padding: 20px 20px 18px; border-radius: 12px; background: var(--paper); box-shadow: var(--shadow-md), 0 0 0 1px var(--rule); }
+/* the icon tiles sit over the route's hairline, so the request passes behind each step */
+.fm-ic { position: relative; z-index: 2; width: 36px; height: 36px; border-radius: 8px; background: var(--cream); display: grid; place-items: center; color: var(--ink); }
+.fm-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fm-ic.urgent { color: var(--ember); }
+.fm-card h3 { margin-top: 20px; font: 500 19px/1.3 var(--body); color: var(--ink); }
+.fm-card p { margin-top: 6px; font-size: 15px; line-height: 1.45; color: var(--stone); }
+/* one measured fact per card, on a hairline at the card's foot */
+.fm-card .fm-fact { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--rule); font: 400 13px/1.45 var(--mono); color: var(--ink); }
+.fm-card p:nth-last-child(2) { margin-bottom: 18px; }
+/* the route: one hairline through the icon row, from the first icon's centre to the last (38 px in from
+   each card's corner; the script measures it, the calc is the four-column fallback), and one ember dot
+   that travels it once, landing as the phone's alarm turns ember */
+.fm-cards::before, .fm-cards::after { content: ""; position: absolute; z-index: 1; pointer-events: none; }
+.fm-cards::before { left: 38px; top: 38px; width: var(--fm-lw, calc(75% + 42px)); height: var(--fm-lh, 1px); background: rgba(15, 13, 10, .3); }
+.fm-cards::after { left: 35px; top: 35px; width: 7px; height: 7px; border-radius: 50%; background: var(--ember); opacity: 0; }
+html.js .fm-cards::before { opacity: 0; transition: opacity var(--ui) .1s; }
+html.js .fm-cards.go::before { opacity: 1; }
+html.js .fm-cards.go::after { animation: fmTravel 1.2s var(--travel) .15s both; }
+@keyframes fmTravel {
+  0% { opacity: 0; transform: none; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--fm-dx, 0px), var(--fm-dy, 0px)); }
+}
+html.js .fm-ic.urgent { color: var(--ink); transition: color var(--ui); }
+html.js .fm-cards.go .fm-ic.urgent { color: var(--ember); transition-delay: 1.35s; }
+
+/* ===== Product: the sticky section bar ===== */
+.ptabs {
+  position: fixed; z-index: 40; left: 0; right: 0; top: 0;
+  background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none;
+  border-bottom: 1px solid var(--rule);
+  transform: translateY(-101%); visibility: hidden;
+  transition: transform .4s var(--glide), visibility 0s linear .4s;
+}
+.ptabs.on { transform: none; visibility: visible; transition: transform .4s var(--glide); }
+.ptabs-in { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; max-width: calc(1152px + var(--gl) + var(--gr)); margin: 0 auto; padding: 0 var(--gr) 0 var(--gl); }
+.ptabs a { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 18px 0; font: 500 15px/1 var(--body); color: var(--stone); text-decoration: none; transition: color var(--ui); }
+.ptabs a svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ptabs a svg.ic-alarm { fill: currentColor; stroke: none; }
+.ptabs a svg.ic-alarm .hand { fill: none; stroke: var(--paper); stroke-width: 2.2; }
+.ptabs a:hover, .ptabs a[aria-current] { color: var(--ink); }
+/* the active tab's line slides between tabs and fills as its section scrolls by */
+.pt-line { position: absolute; left: 0; bottom: -1px; width: 25%; height: 2px; overflow: hidden; background: rgba(232, 64, 31, .2); transition: transform var(--ui), width var(--ui); }
+.pt-fill { position: absolute; inset: 0; background: var(--ember); transform-origin: left center; transform: scaleX(0); }
+
+/* ===== Product panels ===== */
+.prods { display: grid; gap: var(--inset); }
+.prod { scroll-margin-top: 56px; }
+.prod-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 80px); align-items: start; max-width: calc(1152px + 2 * var(--padx)); margin: 0 auto; padding: var(--pad) var(--padx); }
+.prod-copy { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; max-width: 30rem; padding-top: clamp(0px, 1.6vw, 20px); }
+.prod-copy > :nth-last-child(2) { margin-bottom: 36px; }
+/* a fact card at the foot of the copy, level with the visual's tab row (incident.io's quote slot,
+   with a measured fact instead of a testimonial we do not have) */
+.fact { align-self: stretch; margin-top: auto; padding: 20px; border-radius: 12px; background: var(--paper); box-shadow: var(--shadow-md), 0 0 0 1px var(--rule); }
+.fact .fv { font: 400 15px/1.45 var(--mono); color: var(--ink); }
+.fact .fc { margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--stone); }
+/* Sort's card: the key to History's stripes, drawn as the app draws them */
+.legend { display: grid; gap: 10px; }
+.legend .lg { display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.3; color: var(--ink); }
+.legend .lg i { width: 4px; height: 22px; flex: none; border-radius: 1px; }
+.lg-ember { background: var(--ember); }
+.lg-amber { background: var(--amber); }
+.h3 { font-size: clamp(36px, 3.7vw, 52px); line-height: 1.08; letter-spacing: -.018em; }
+.prod .body { margin-top: 20px; font-size: clamp(17px, 1.35vw, 19px); line-height: 1.55; color: var(--stone); text-wrap: pretty; }
+.prod .body code { padding: 2px 6px; border-radius: 4px; background: var(--paper); box-shadow: 0 0 0 1px var(--rule); font: 400 15px var(--mono); color: var(--ink); }
+.more { display: inline-flex; align-items: center; gap: 8px; margin-top: 17px; padding-block: 11px; font: 500 19px/1.3 var(--body); color: var(--ember-ink); text-decoration: none; }
+.more svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--hover); }
+.more:hover { color: var(--ember-ink); text-decoration: underline; text-decoration-color: currentColor; }
+.more:hover svg { transform: translateX(3px); }
+
+/* the visual: a sand card */
+.vis { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; }
+/* the recipes share one cell, so the card keeps the tallest one's height and nothing moves when a tab changes */
+.vis-code { display: grid; align-items: start; align-content: center; }
+/* each recipe sits in the middle of the cell the longest one sets */
+.vis-code .rpanel { grid-area: 1 / 1; min-width: 0; align-self: center; }
+.vis-code .rpanel.off { visibility: hidden; }
+[data-scene] { --s: .6; }
+
+/* recipes: a white code card with a copy button */
+.rpanel:not(.off) { animation: fade var(--ui) both; }
+.code { position: relative; }
+.code pre { margin: 0; padding: 20px 22px; overflow-x: auto; font: 400 15px/1.65 var(--mono); color: var(--ink); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
+.code pre code { font: inherit; }
+.code .copy { position: absolute; top: 8px; right: 8px; z-index: 1; min-width: 64px; height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--cream); color: var(--ink); font: 500 13px/1 var(--body); cursor: pointer; transition: background-color var(--hover); }
+.code .copy:hover, .code .copy[data-done] { background: var(--sand); }
+.code:has(.copy) pre { padding-right: 96px; }
+.rows dl { margin: 0; padding: 6px 22px; }
+.rows dl > div { display: flex; gap: 16px; padding: 14px 96px 14px 0; border-top: 1px solid var(--rule); }
+.rows dl > div:first-child { border-top: 0; }
+.rows dl > div:not(:first-child) { padding-right: 0; }
+.rows dt { flex: none; width: 88px; font-size: 15px; color: var(--stone); }
+.rows dd { margin: 0; font: 400 15px/1.5 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+/* what the request does, as a chip in the hero's hop style, and the recipe's full reference beside it */
+.lands { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 16px; font: 500 15px/1.3 var(--body); color: var(--ink); }
+.land { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 8px 15px 8px 11px; text-wrap: balance; border-radius: 6px; background: var(--paper); box-shadow: var(--shadow-md), 0 0 0 1px var(--rule); }
+.land svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.land svg.ic-alarm { fill: var(--ember); stroke: none; }
+.land svg.ic-alarm .hand { fill: none; stroke: var(--paper); stroke-width: 2.2; }
+.lands a { padding-block: 12px; white-space: nowrap; }
+
+/* the notes beside a phone: the repeats (struck through once the alarm is answered), and on the Ring
+   band what the phone is set to, pinned by a short hairline at the height of the island or the
+   lock screen's Focus pill (y in the phone's own points, times its scale) */
+.ph-anchor { position: relative; }
+.note {
+  position: absolute; z-index: 2; right: calc(100% + 28px); bottom: 22%;
+  display: grid; gap: 7px; padding: 14px 18px 15px; border-radius: 12px;
+  background: var(--paper); box-shadow: var(--shadow-md), 0 0 0 1px var(--rule);
+  font: 500 15px/1 var(--mono); color: var(--ink);
+  opacity: 0; transform: translateY(8px); transition: opacity var(--ui), transform var(--ui);
+}
+.note .rk { margin-bottom: 3px; }
+.note.on { opacity: 1; transform: none; }
+.note.pin { display: flex; align-items: center; gap: 10px; bottom: auto; height: 44px; padding: 0 16px; font: 500 15px/1 var(--body); white-space: nowrap; }
+.pin-isl { top: calc(39.5px * var(--s, .6) - 22px); }
+.pin-focus { top: calc(274.5px * var(--s, .6) - 22px); }
+.note.pin svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.note.pin svg.fill { fill: currentColor; stroke: none; }
+.note.pin::after { content: ""; position: absolute; left: 100%; top: 50%; width: 28px; height: 1px; background: rgba(15, 13, 10, .4); }
+
+/* the small tabs under a visual: the ember underline fills while each one shows */
+.ttabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 20px; margin-top: 18px; }
+.ttab { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding-top: 12px; font: 500 15px/1.25 var(--body); color: var(--stone); transition: color var(--ui); }
+.ttab span { white-space: nowrap; }
+.ttab:hover, .ttab[aria-selected="true"] { color: var(--ink); }
+.ttab:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+.tt-track { position: relative; display: block; height: 2px; overflow: hidden; border-radius: 1px; background: var(--rule); }
+/* ink, not ember: ember stays for the sticky bar, the stops and the alarm */
+.tt-fill { position: absolute; inset: 0; background: var(--ink); transform-origin: left center; transform: scaleX(0); }
+.ttab[aria-selected="true"] .tt-fill { animation: ttfill 5s linear forwards; }
+.ttabs.paused .ttab[aria-selected="true"] .tt-fill { animation-play-state: paused; }
+.ttabs.manual .ttab[aria-selected="true"] .tt-fill { animation: none; transform: none; }
+@keyframes ttfill { to { transform: none; } }
+
+/* the one ember band: obsidian type on ember (4.8:1), a deeper ember card */
+.band { background: var(--ember); }
+.band .h3, .band .body, .band .more, .band .more:hover { color: var(--ink); }
+.band .sand { background: rgba(15, 13, 10, .08); }
+.band .ttab { color: var(--ink); }
+.band .tt-track { background: rgba(15, 13, 10, .2); }
+.band :focus-visible { outline-color: var(--ink); }
+
+/* ===== End ===== */
+/* incident.io closes with one colour block holding the headline, its button and the footer (reference
+   09); ours is flat ember with obsidian type and an obsidian stop (4.79:1, so no lighter text) */
+.end { margin-top: var(--inset); margin-bottom: var(--inset); padding: clamp(80px, 11vw, 152px) var(--padx) calc(28px + env(safe-area-inset-bottom, 0px)); text-align: center; background: var(--ember); color: var(--ink); }
+/* never larger than the promise: both take the same height cap */
+.end .h2 { font-size: clamp(48px, min(7vw, 11vh), 96px); line-height: 1; color: var(--ink); }
+.end .stop { background: var(--ink); }
+.end .store { display: flex; flex-direction: column; align-items: center; margin-top: 44px; }
+.end .store-plate { background: var(--paper); }
+.end a.store-plate:hover { background: var(--cream); }
+.end .store-link { margin-top: 13px; }
+.end .more, .end .more:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.end :focus-visible { outline-color: var(--ink); }
+
+/* ===== Footer, inside the end block ===== */
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 24px; font: 400 13px/1.5 var(--body); }
+.foot nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.foot nav a { display: inline-block; padding: 13px 0; text-decoration: none; }
+.foot a:hover { text-decoration: underline; }
+.foot .legal { flex-basis: 100%; margin-top: 2px; }
+.end .foot { max-width: 1152px; margin: clamp(96px, 10vw, 140px) auto 0; padding-top: 24px; border-top: 1px solid rgba(15, 13, 10, .2); color: var(--ink); text-align: left; }
+/* the wordmark closes the page as incident.io's logo closes its block: obsidian with an obsidian stop */
+.foot .foot-mark { flex-basis: 100%; margin-bottom: 14px; padding-block: 5px 0; }
+.foot .foot-mark .stop { width: .2em; height: .2em; background: var(--ink); }
+.end .foot a { color: var(--ink); }
+
+/* ===== Sections rise once as they come in (the script marks html.js, so no script = no hiding) ===== */
+html.js [data-rise] { opacity: 0; transform: translateY(12px); transition: opacity var(--reveal), transform var(--reveal); }
+html.js [data-rise].in { opacity: 1; transform: none; }
+html.js .prod-vis[data-rise] { transition-delay: .08s; }
+@media (min-width: 900px) { html.js .fm-card[data-rise] { transition-delay: calc(var(--i, 0) * 70ms); } }
 
 /* ===== The live phone: OnDuty's screens at the real 402 x 874 pt, scaled to fit ===== */
 .devwrap { --s: .6; width: calc(422px * var(--s)); height: calc(894px * var(--s)); position: relative; flex: none; }
-/* a titanium edge that reads on obsidian: a 2 pt brushed rim round a black bezel, no shadow or glow */
+/* a titanium edge: a 2 pt brushed rim round a black bezel, and the page's soft image shadow */
 .dev {
   position: absolute; left: 0; top: 0; width: 422px; height: 894px; padding: 8px;
   border: 2px solid transparent; border-radius: 62px;
   background: linear-gradient(#000, #000) padding-box, linear-gradient(160deg, #6E665C 0%, #3A352E 18%, #1C1915 50%, #3A352E 82%, #5E574E 100%) border-box;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), rgba(15, 13, 10, .03) 0 calc(8px / var(--s)) calc(15px / var(--s)) calc(-3px / var(--s)), rgba(15, 13, 10, .05) 0 calc(4px / var(--s)) calc(6px / var(--s)) calc(-2px / var(--s));
   transform: scale(var(--s)); transform-origin: 0 0;
 }
 /* side buttons: Action and the two volume keys on the left, the side button on the right */
@@ -192,6 +456,8 @@ a.store-plate:hover { background: #F6F3EE; }
 .isl-ic { width: 19px; height: 19px; fill: none; stroke: var(--ember); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .2s ease; }
 .isl-t { font: 600 15px/1 var(--body); color: var(--ember); opacity: 0; transition: opacity .2s ease; }
 .dev.isl .island { width: 196px; margin-left: -98px; }
+/* in the panels the island's word is white, so it reads at their scale */
+[data-scene] .isl-t { color: var(--bone); }
 .dev.isl .isl-ic, .dev.isl .isl-t { opacity: 1; transition-delay: .18s; }
 .scr {
   position: relative; width: 402px; height: 874px; border-radius: 52px; overflow: hidden; isolation: isolate;
@@ -206,12 +472,15 @@ a.store-plate:hover { background: #F6F3EE; }
 .sb-time, .sb-ic { transition: opacity .2s ease .3s; }
 .dev.isl .sb-time, .dev.isl .sb-ic { opacity: 0; transition-delay: 0s; }
 .homebar { position: absolute; z-index: 12; bottom: 8px; left: 50%; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: var(--bone); }
-.dark { position: absolute; inset: 0; z-index: 15; background: #000; opacity: 0; pointer-events: none; transition: opacity .25s ease; }
 
 /* screens cross-fade: the new one fades in over the old, which stays opaque, so no blank frame */
 .s { position: absolute; inset: 0; z-index: 1; background: var(--obsidian); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s; }
 .s.was { opacity: 1; visibility: visible; transition: none; }
 .s.on { z-index: 2; opacity: 1; visibility: visible; transition: opacity .3s ease; }
+/* from the lock screen the old screen fades out as well (both are dark), so its clock never ghosts
+   over the alarm's */
+.scr.from-lock .s.was { opacity: 0; transition: opacity .15s var(--std); }
+.scr.from-lock .s.on { transition: opacity .25s ease .1s; }
 .scr.instant .s, .scr.instant .s * { transition: none !important; animation: none !important; }
 .cap { font: 600 16px/1.2 var(--body); text-transform: uppercase; letter-spacing: .04em; color: var(--ash); }
 
@@ -328,7 +597,7 @@ a.store-plate:hover { background: #F6F3EE; }
 .hs-title { font: 700 43px/1 var(--body); letter-spacing: -.02em; color: var(--bone); }
 .hs-read { font-size: 19px; color: var(--ash); }
 .hs-tabs { position: absolute; left: 24px; right: 24px; top: 184px; display: flex; gap: 26px; padding-bottom: 12px; border-bottom: 1px solid var(--hairline); font: 600 15px/1 var(--body); letter-spacing: .04em; text-transform: uppercase; color: var(--smoke); }
-.hs-tabs span { transition: color .32s ease; }
+.hs-tabs span { transition: color var(--ui); }
 .hs-tabs span.on { color: var(--bone); }
 .hs-rule { position: absolute; left: 0; bottom: -1px; width: 32px; height: 2px; background: var(--ember); transition: transform .32s var(--snappy), width .32s var(--snappy), opacity .2s ease; }
 .hs-cap { position: absolute; left: 24px; top: 244px; }
@@ -353,121 +622,153 @@ a.store-plate:hover { background: #F6F3EE; }
 .lk-btn.r { right: 46px; }
 .lk-btn svg { width: 22px; height: 22px; fill: var(--bone); }
 
-/* ===== Story: four chapters beside one sticky phone ===== */
-.story { --bg: #0F0D0A; --fg: #FFFFFF; --sub: #CFC9C1; position: relative; z-index: 1; background: var(--bg); color: var(--fg); transition: background-color .6s ease, color .6s ease; }
-.story .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: 48px; }
-.story .grid > * { min-width: 0; }
-/* every chapter starts at one height, so the kicker and the headline hold still while paging; a taller
-   chapter (the recipes) runs on below */
-.step { min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-start; max-width: 36rem; padding-top: max(56px, calc(50svh - 250px)); padding-bottom: 64px; }
-.k { font: 600 15px/1 var(--body); text-transform: uppercase; letter-spacing: .04em; color: var(--sub); }
-.step h2 { margin-top: 14px; font: 900 clamp(40px, 4.2vw, 60px)/1 var(--display); letter-spacing: -.025em; color: inherit; }
-.step .body { margin-top: 18px; font-size: 18px; line-height: 1.55; color: var(--sub); max-width: 32em; text-wrap: pretty; }
-.step .body code { font: 400 .86em var(--mono); color: var(--bone); background: var(--coal); border-radius: 4px; padding: 2px 6px; }
-.step .repeats { margin-top: 26px; font-size: 14px; }
-.band .pstop { background: var(--obsidian); }
-.step .inline { display: none; }
-.sticky { position: sticky; top: 0; height: 100svh; display: flex; align-items: center; justify-content: center; }
-.sticky .devwrap { opacity: 0; transition: opacity .45s ease; }
-.sticky.live .devwrap { opacity: 1; }
-.dots { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: grid; gap: 9px; }
-.dots i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .25; transition: opacity .3s ease, transform .3s ease; }
-.dots i.on { opacity: 1; transform: scale(1.4); }
+/* the hero's waiting frame: its lock screen dimmed like an always-on display (brightness .45 as a black
+   veil, which is also the Reduce Motion version: an opacity change); the Phone hop wakes it */
+.s-lock::after { content: ""; position: absolute; inset: 0; z-index: 5; background: #000; opacity: 0; pointer-events: none; transition: opacity var(--ui); }
+html.js [data-dev="hero"] .s-lock:not(.wake)::after { opacity: .55; }
+html.js [data-dev="hero"] .sbar { transition: opacity var(--ui); }
+html.js [data-dev="hero"] .scr:has(.s-lock.on:not(.wake)) .sbar { opacity: .45; }
 
-/* recipes: tabs with a sliding bone rule, a coal code plate, copy */
-.recipes { margin-top: 30px; min-height: 352px; }
-.tabs { position: relative; display: flex; gap: 24px; border-bottom: 1px solid var(--hairline); overflow-x: auto; scrollbar-width: none; }
-.tabs::-webkit-scrollbar { display: none; }
-.tabs button { all: unset; cursor: pointer; flex: none; padding: 12px 0 13px; font: 600 15px/1 var(--body); color: var(--smoke); white-space: nowrap; transition: color .2s ease; }
-.tabs button:hover, .tabs button[aria-selected="true"] { color: var(--bone); }
-.tabs button:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; border-radius: 4px; }
-.tab-rule { position: absolute; left: 0; bottom: 0; width: 34px; height: 2px; background: var(--bone); transition: transform .32s var(--snappy), width .32s var(--snappy), opacity .2s ease; }
-.panel { animation: rise .36s var(--rise) both; }
-.code { position: relative; margin-top: 16px; border-radius: 12px; background: var(--coal); }
-.code pre { margin: 0; padding: 20px 22px; overflow-x: auto; font: 400 14px/1.65 var(--mono); color: var(--ash); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
-.code pre code { font: inherit; }
-.code .copy { position: absolute; top: 10px; right: 10px; z-index: 1; min-width: 64px; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hairline); background: var(--char); color: var(--ash); font: 600 13px/1 var(--body); cursor: pointer; }
-.code .copy:hover, .code .copy[data-done] { color: var(--bone); }
-.code:has(.copy) pre { padding-right: 96px; }
-.rows dl { margin: 0; padding: 6px 22px; }
-.rows dl > div { display: flex; gap: 16px; padding: 14px 96px 14px 0; border-top: 1px solid var(--hairline); }
-.rows dl > div:first-child { border-top: 0; }
-.rows dl > div:not(:first-child) { padding-right: 0; }
-.rows dt { flex: none; width: 88px; font-size: 14px; color: var(--smoke); }
-.rows dd { margin: 0; font: 400 14px/1.5 var(--mono); color: var(--ash); overflow-wrap: anywhere; }
-.lands { margin-top: 12px; font: 400 13px/1.5 var(--mono); color: var(--smoke); }
-.lands span { margin-right: 10px; font: 600 12px/1 var(--body); text-transform: uppercase; letter-spacing: .04em; color: var(--ash); }
-.lands a { color: var(--ash); }
+/* Sleep Focus: its pill on the lock screen lights before the alarm rings anyway */
+.lk-focus { left: 50%; right: auto; width: max-content; padding: 7px 13px; border-radius: 999px; transform: translateX(-50%); transition: background-color .4s ease, color .4s ease; }
+.lk-focus.hl { background: rgba(255, 255, 255, .16); color: var(--bone); }
+/* a quiet update on the lock screen (Sort's first tab): the banner slides down and nothing rings */
+.s-lock.quiet .lk-focus { visibility: hidden; }
+.lk-note { position: absolute; left: 14px; right: 14px; top: 262px; overflow: hidden; padding: 16px 18px 16px 24px; border-radius: 22px; background: rgba(255, 255, 255, .14); opacity: 0; transform: translateY(-28px); transition: opacity var(--ui), transform var(--ui); }
+.lk-note::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--amber); }
+.lk-note.on { opacity: 1; transform: none; }
+/* "Open link": a touch on the ticket's button */
+.btn-ember.tap::after { content: ""; position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: rgba(255, 255, 255, .4); animation: tap 1.3s ease-out 2; pointer-events: none; }
+@keyframes tap { 0% { transform: scale(.5); opacity: 0; } 20% { opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
-/* ===== End ===== */
-/* the closing colour block: obsidian on ember (4.78:1) */
-.end { padding-top: clamp(96px, 13vw, 176px); text-align: center; background: var(--ember); color: var(--obsidian); }
-.end h2 { font: 900 clamp(56px, 7.6vw, 96px)/.92 var(--display); letter-spacing: -.025em; color: var(--obsidian); }
-.end .stop { background: var(--obsidian); }
-/* tucked under the y's arm by the font's own "y." kern (-160/2048 em), as a real full stop would sit;
-   after "breaks" in the hero there is no kern, so .03 em stays */
-.end h2 .stop { margin-left: calc(.03em - .078em); }
-.end .store { display: flex; flex-direction: column; align-items: center; margin-top: 44px; }
-.end .store-link { margin-top: 20px; color: var(--obsidian); text-decoration-color: rgba(15, 13, 10, .45); }
-.end .store-plate:focus-visible { outline-color: var(--obsidian); }
-.end .store-link:hover { text-decoration-color: var(--obsidian); }
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: clamp(88px, 11vw, 150px); padding: 24px 0 calc(32px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(15, 13, 10, .25); font: 400 13px/1.5 var(--mono); color: var(--obsidian); text-align: left; }
-.foot nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
-.foot a { color: var(--obsidian); text-decoration: none; }
-.foot a:hover { color: var(--obsidian); text-decoration: underline; }
-.foot .legal { flex-basis: 100%; margin: 0; font-size: 12px; line-height: 1.5; }
+/* ===== Wide screens: the hops in one row under the terminal, On it under Alarm ===== */
+@media (min-width: 900px) {
+  /* the left column reads request, route, your move; the phone spans all three rows */
+  .stage { grid-template-rows: auto 1fr auto; align-items: stretch; }
+  .flow { grid-area: 1 / 1; }
+  .phonecol { grid-area: 1 / 2 / 4 / 3; align-self: start; }
+  /* the hint's first line sits level with the knob's centre, 124 pt above the phone's foot times its scale
+     (sizeAll sets --hs); the hint keeps two lines (45 px) and the repeats and Ring again 68 px under it, so
+     the first line's centre is 101.75 px above the column's foot. What hangs below the phone runs into the
+     stage's bottom padding. */
+  .hintcol { grid-area: 3 / 1; align-self: end; align-items: flex-start; min-width: 0; padding-right: clamp(32px, 4vw, 64px); text-align: left; margin-bottom: calc(124px * var(--hs, .649) - 101.75px); }
+  .hint { width: fit-content; max-width: 100%; }
+  .after { align-items: flex-start; }
+  .after .again { padding: 15px 0; }
+  .hintcol .repeats { justify-content: flex-start; }
+  .hops { grid-template-columns: repeat(3, max-content); justify-content: start; gap: 14px 40px; margin-top: 24px; }
+  .hop:nth-child(n) { margin-left: 0; }
+  .hop[data-hop="sent"] { grid-area: 1 / 1; }
+  .hop[data-hop="phone"] { grid-area: 1 / 2; }
+  .hop[data-hop="alarm"] { grid-area: 1 / 3; }
+  .hop[data-hop="onit"] { grid-area: 2 / 3; }
+  /* the Ring phone sits right of centre, so its pinned notes have room on the left */
+  .vis-ring .ph-anchor { left: clamp(0px, 3.5vw, 56px); }
+}
 
-/* ===== Phone width ===== */
+/* ===== Under 900 px: one column ===== */
 @media (max-width: 899px) {
-  /* one column: the promise, the curl, then the phone ringing on the first screen, the hint,
-     and the App Store plate last */
-  .stage { flex: none; grid-template-columns: minmax(0, 1fr); grid-template-areas: "t" "s" "l" "p" "h" "r"; justify-items: center; text-align: center; padding-bottom: 0; }
-  .copy, .phonecol { display: contents; }
-  .promise { grid-area: t; --h1: clamp(44px, 13.4vw, 104px); margin-top: 8px; animation: rise .42s var(--rise) .06s both; }
-  .promise .ln { display: inline; white-space: normal; animation: none; }
-  .promise br.m { display: inline; }
-  .sub { grid-area: s; margin-top: 14px; max-width: 46ch; }
-  .side-l { grid-area: l; margin-top: 22px; max-width: 100%; text-align: left; }
-  [data-dev="hero"] { grid-area: p; margin-top: 24px; }
-  .hintcol { grid-area: h; width: auto; min-width: 0; max-width: 100%; margin-top: 14px; }
-  .after { min-height: 0; }
-  .hint { max-width: 32ch; }
-  .side-r { grid-area: r; margin-top: 26px; display: flex; flex-direction: column; align-items: center; }
-  .term { font-size: 13.5px; }
-  .repeats { justify-content: center; }
-  .story .grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .sticky { display: none; }
-  .step { min-height: 0; max-width: none; padding-block: 72px; background: var(--sb); color: var(--sf); box-shadow: 0 0 0 100vmax var(--sb); clip-path: inset(0 -100vmax); }
-  .step .k, .step .body { color: var(--ss); }
-  .step .inline { display: block; margin: 40px auto 0; }
+  .stage { grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: 32px; }
+  .flow { align-self: auto; width: 100%; max-width: 460px; padding: 0; }
+  /* under the phone at its width, 16 px below it */
+  .hintcol { width: calc(422px * var(--hs, .6)); max-width: 100%; margin-top: -16px; }
+  /* a staircase, with On it beside Alarm once the visitor answers (its room kept from the start) */
+  .hops { grid-template-columns: max-content max-content; justify-content: start; column-gap: 0; }
+  .hop[data-hop="sent"] { grid-area: 1 / 1; }
+  .hop[data-hop="phone"] { grid-area: 2 / 1; }
+  .hop[data-hop="alarm"] { grid-area: 3 / 1; }
+  .hop[data-hop="onit"] { grid-area: 3 / 2; margin-left: 10px; }
+  .fm-cards { grid-template-columns: minmax(0, 1fr); gap: 32px; max-width: 440px; margin-left: auto; margin-right: auto; }
+  .fm-cards::before { width: var(--fm-lw, 1px); height: var(--fm-lh, calc(100% - 200px)); }
+  /* stacked, the hairline and its dot run behind the cards (seen in the gaps), so they never cross text */
+  .fm-card { z-index: 1; }
+  .fm-cards::before, .fm-cards::after { z-index: 0; }
+  .prod-in { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .prod-copy { max-width: 36rem; padding-top: 0; }
+  /* each H3 leads straight into its visual: the fact cards restate the copy in one column */
+  .prod .fact { display: none; }
+  .prod-copy > :nth-last-child(2) { margin-bottom: 0; }
+  /* the lock-screen phones (Ring, Sort) are cropped by the sand card's foot, as incident.io crops its
+     phone, just under the alarm's "Ringing since" line (62 % of the phone; sizeAll sets --ph, the phone's
+     height); Ring's notes move above the phone (40 px and 16 px under them). Answer keeps its whole phone,
+     because its slider is the story. */
+  .vis-phone:not(#vis-answer) { padding-bottom: 0; overflow: hidden; max-height: calc(32px + var(--ph, 507px) * .62); justify-content: flex-start; }
+  #vis-ring.vis-phone { max-height: calc(32px + 56px + var(--ph, 507px) * .62); }
+  #vis-ring .ph-anchor > .note { grid-area: 1 / 1; margin: 0 0 16px; }
+  #vis-ring .ph-anchor > .devwrap { grid-area: 2 / 1; }
+  /* the notes share one row under the phone, so a tab change never moves anything */
+  .ph-anchor { display: grid; justify-items: center; }
+  .ph-anchor > * { grid-area: 2 / 1; }
+  .ph-anchor > .devwrap { grid-area: 1 / 1; }
+  .note { position: static; grid-auto-flow: column; align-items: center; gap: 10px; margin-top: 22px; padding: 12px 16px; font-size: 13px; }
+  .note .rk { margin: 0 2px 0 0; }
+  .note.pin { height: auto; padding: 12px 16px; font-size: 13px; }
+  .note.pin svg { width: 16px; height: 16px; }
+  .note.pin::after { display: none; }
 }
 @media (max-width: 520px) {
-  :root { --gl: max(16px, env(safe-area-inset-left, 0px)); --gr: max(16px, env(safe-area-inset-right, 0px)); }
-  .site nav { gap: 16px; }
-  .foot { flex-direction: column; }
-  .code:has(.copy) pre { padding: 54px 18px 18px; }
-  .rows dl { padding: 46px 18px 6px; }
+  :root { --gl: max(16px, env(safe-area-inset-left, 0px)); --gr: max(16px, env(safe-area-inset-right, 0px)); --inset: 8px; --pad: 16px; --padx: 16px; }
+  .prod-in { padding: 28px 16px; }
+  .pnl { border-radius: 16px; }
+  .site nav { gap: 18px; }
+  /* a shorter hero, so the ringing alarm's title reaches the fold */
+  .hero-copy { padding-top: 12px; }
+  .sub { margin-top: 12px; }
+  .hero-copy .store { margin-top: 20px; }
+  .stage-pnl { margin-top: 20px; padding: 0; background: none; }
+  .stage { padding: 14px 10px 20px; border-radius: 16px; row-gap: 20px; }
+  .hintcol { margin-top: -4px; }
+  .term-bar { padding: 12px 14px 0; }
+  .term-body { padding: 10px 14px 16px; font-size: min(14px, calc((100cqi - 28px) / 20)); }
+  .hops { margin-top: 18px; gap: 8px; column-gap: 0; }
+  .hop { height: 34px; padding: 0 13px 0 10px; font-size: 14px; }
+  /* a type scale where the promise stays the largest heading: 46.5 / 38 / 29 at 390 */
+  .flowmap .h2, .end .h2 { font-size: calc((100vw - 32px) / 9.4); }
+  .h3 { font-size: clamp(28px, 7.4vw, 32px); }
+  .vis { padding: 24px 12px; }
+  .vis-phone:not(#vis-answer) { padding-bottom: 0; max-height: calc(24px + var(--ph, 507px) * .62); }
+  #vis-ring.vis-phone { max-height: calc(24px + 56px + var(--ph, 507px) * .62); }
+  .vis-code { padding: 12px; }
+  /* one row of tabs, each as wide as its label */
+  .ttabs, .ttabs.four, .ttabs.five { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: max-content; gap: 18px; }
+  .code pre { font-size: 13px; }
+  .code:has(.copy) pre { padding: 52px 16px 16px; }
+  .rows dl { padding: 44px 16px 6px; }
   .rows dl > div:first-child { padding-right: 0; }
+  .foot { flex-direction: column; align-items: flex-start; }
 }
 @media (max-width: 359px) {
-  .site nav a:not([href="api.html"]) { display: none; }
-  /* "Coming to the App Store" does not fit beside the icon: it goes under it, centred ("Out now"
-     still fits beside the badge, as on Detent) */
-  .plate-soon.store-plate { flex-direction: column; gap: 13px; padding: 13px 13px 16px; }
-  .plate-soon .plate-date { align-items: center; text-align: center; }
+  .site nav { gap: 14px; font-size: 14px; }
+  /* the plate stays one row: a smaller icon and date (the 13 px clear space is for Apple's badge) */
+  .plate-soon .plate-icon { width: 44px; height: 44px; border-radius: 10px; }
+  .plate-soon.store-plate { gap: 12px; padding: 10px 18px 10px 10px; }
+  .plate-date { font-size: 15px; }
+  /* the hops' staircase and On it fit in 284 px: smaller indents and slightly tighter chips */
+  .hop:nth-child(2) { margin-left: 24px; }
+  .hop:nth-child(3) { margin-left: 48px; }
+  .hop { gap: 7px; padding: 0 11px 0 9px; }
+  /* the sticky bar's 72 px columns hold the labels only */
+  .ptabs a svg { display: none; }
+  /* the first recipe line fits whole, clear of the fade mask */
+  .prod-in { padding: 28px 12px; }
+  .vis-code { padding: 8px; }
+  .code:has(.copy) pre { padding: 52px 12px 14px; font-size: 12.5px; }
 }
 
-/* ===== Reduced motion, element by element ===== */
+/* ===== Reduced motion: no rises, blur or auto-advance; cross-fades only ===== */
 @media (prefers-reduced-motion: reduce) {
-  .promise, .promise .ln, .rise, .panel, [data-dev="hero"], .hintcol { animation: fade .3s ease both; }
-  .promise .ln, .tk.play *, .s-ticket.play * { animation: none !important; }
-  /* the stop keeps an opacity-only breath, as the app does */
-  .stop.urgent, .pstop.urgent { animation-name: urgentRM; }
-  .stop.breathe, .pstop.breathe { animation-name: breatheRM; }
-  .ringing .r-title .ic-alarm, .slide.nudge .knob, .term .caret, .h-new b.roll, .tile.arrive { animation: none; }
-  .island, .h-act, .hs-list .tile, .hs-rule, .tab-rule, .repeats s::after { transition-property: opacity; }
-  .h-act { transform: none; }
-  .story { transition-duration: .3s; }
+  .hero-copy > *, .stage-pnl, .rpanel:not(.off) { animation: fade var(--ui) both; }
+  html.js [data-rise] { opacity: 1; transform: none; transition: none; }
+  .tk.play *, .s-ticket.play * { animation: none !important; }
+  /* the stops hold still */
+  .stop.urgent, .pstop.urgent, .stop.breathe, .pstop.breathe { animation: none; }
+  .ringing .r-title .ic-alarm, .slide.nudge .knob, .term .caret, .h-new b.roll, .tile.arrive, .btn-ember.tap::after { animation: none; }
+  .island, .h-act, .hs-list .tile, .hs-rule, .repeats s::after, .reps s::after, .hop, .note, .ptabs, .pt-line, .more svg, .lk-note { transition-property: opacity, visibility; }
+  .hop-path .lit { transition: none; }
+  .h-act, .hop[data-hop="onit"], .note, .lk-note { transform: none; }
+  /* the route's hairline fades in; no dot travels it (the alarm still turns ember, a colour change) */
+  html.js .fm-cards.go::after { animation: none; }
+  .ptabs { transform: none; opacity: 0; transition: opacity .3s ease, visibility 0s linear .3s; }
+  .ptabs.on { opacity: 1; transition: opacity .3s ease; }
 }
-@keyframes urgentRM { 50% { opacity: .3; } }
-@keyframes breatheRM { 50% { opacity: .4; } }
