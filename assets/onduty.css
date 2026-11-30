@@ -50,8 +50,8 @@
   --page: #ECE5D8;
   --panel: #E3DACB;
   --well: #D9CEBC;
-  /* text: ink 13.6:1 on a panel and 4.64:1 on ember; stone 6.5:1 on a panel and 5.8:1 in a well (never on
-     ember) */
+  /* text: ink 13.6:1 on a panel; stone 6.5:1 on a panel and 5.8:1 in a well; on the deep ember and on the
+     dark Sort panel the type is cream (and ash on Sort) */
   --ink: #15110C;
   --stone: #51483E;
   /* hairlines and card edges; the stronger one for the route's lines and link underlines */
@@ -325,7 +325,8 @@ a:hover { text-decoration-color: var(--ink); }
 
 /* the App Store button (Detent's plate, 24 Nov 2026): Apple's badge exactly as Apple ships it, on a
    plate with one line beside it; the whole plate is the link. 13 px round the badge is the clear
-   space Apple asks for (a quarter of its 51 px). A light card on the ivory page and on ember. */
+   space Apple asks for (a quarter of its 51 px). A light card on the ivory page; in the end block the
+   pre-approval plate is ink, while the Download plate after approval stays light (a button). */
 .store-plate { display: inline-flex; align-items: center; gap: 18px; padding: 13px 24px 13px 13px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow-md), 0 0 0 1px var(--rule); color: var(--ink); text-decoration: none; text-align: left; transition: background-color var(--hover); }
 a.store-plate:hover { background: var(--page); }
 /* until Apple approves the app the plate carries OnDuty's own icon and is not a link (Apple's badge
