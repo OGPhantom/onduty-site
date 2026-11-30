@@ -20,7 +20,8 @@
   <h1>Support<span class="stop">.</span></h1>
   <p class="lead">OnDuty is an on-call alarm for iPhone. Your scripts, CI jobs and monitoring
   send a request to your personal link, and your iPhone rings like an alarm clock, in silent
-  mode and Focus. Less urgent alerts arrive as quiet notifications, sorted by project.</p>
+  mode and Focus. Less urgent alerts arrive as ordinary notifications, sorted by project:
+  they never ring like an alarm, and silent mode or Focus keeps them quiet.</p>
 
   <div class="card">
     <p><strong>Need help?</strong> Write to
@@ -49,13 +50,13 @@
   <p>Send a request to your link from anything that can make a web request. The simplest is one
   line of <code>curl</code>:</p>
   <div class="code"><pre><code>curl -d "Checkout is down" https://YOUR-ONDUTY-LINK</code></pre></div>
-  <p>That rings an alarm. To send a quiet notification instead, with a title and a project:</p>
+  <p>That rings an alarm. To send an ordinary notification instead, one that never rings, with a title and a project:</p>
   <div class="code"><pre><code>curl -H "Content-Type: application/json" \
   -d '{"title":"Backup finished","text":"db-1, 4.2 GB","level":"important","project":"Shop"}' \
   https://YOUR-ONDUTY-LINK</code></pre></div>
   <ul>
     <li><code>level</code>: leave it out, or use <code>critical</code>, to ring an alarm.
-    <code>important</code> sends a quiet notification.</li>
+    <code>important</code> sends an ordinary notification that never rings.</li>
     <li><code>title</code> and <code>text</code>: what you see on the alarm and in History.</li>
     <li><code>project</code>: any name. Each project gets its own tab in History.</li>
     <li><code>link</code>: a web address to open from the alert, such as a dashboard or a log.</li>
