@@ -440,7 +440,9 @@
   addEventListener("scroll", syncStory, { passive: true });
 
   /* ---------- wide screens: one chapter per swipe, as Detent's story moves ----------
-     A chapter taller than the window first shows its own end, so nothing is skipped. */
+     A chapter taller than the window first shows its own end, so nothing is skipped. The end block
+     is one more page: the swipe after the last chapter lands on it, the next one up goes back. */
+  const pages = [...steps, $(".end")];
   let animating = false, target = 0, glideId = 0;
   let lastWheel = -1e4, lastDir = 0, lastFresh = -1e4, peak = 0, recent = [], used = false;
   function glide(to, dur = 760) {
@@ -458,7 +460,7 @@
   }
   function pageTarget(dir, y) {
     const max = document.documentElement.scrollHeight - innerHeight;
-    const secs = steps.map(el => {
+    const secs = pages.map(el => {
       const r = el.getBoundingClientRect(), top = Math.min(max, Math.round(r.top + scrollY));
       return { top, end: Math.min(max, Math.max(top, Math.round(r.bottom + scrollY - innerHeight))) };
     });
@@ -556,11 +558,6 @@
       box.appendChild(b);
     });
   }
-
-  /* ---------- privacy: the three statements rise as they come into view ---------- */
-  const privacy = $(".privacy");
-  privacy.classList.add("ready");
-  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { privacy.classList.add("in"); o.disconnect(); } }), { rootMargin: "0px 0px -20% 0px" }).observe(privacy);
 
   /* the overscroll below the footer is ember, above the header obsidian (see html.at-end) */
   new IntersectionObserver(es => es.forEach(e => document.documentElement.classList.toggle("at-end", e.isIntersecting))).observe($(".end"));
