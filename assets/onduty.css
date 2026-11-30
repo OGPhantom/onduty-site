@@ -534,7 +534,9 @@ html.js .fm-cards.go .fm-ic.urgent { color: var(--ember); transition-delay: 1.35
    cream too (the footnote keeps the condition, without the iPhone and iOS line; owner, 30 Nov 2026). No second panel: the dark phone and the ink notes sit straight on the flat
    colour, as incident.io's band puts its cards straight on orange (reference 05). */
 .band { background: var(--ember-deep); }
-.band .h3, .band .body, .band .more, .band .more:hover, .band .fact .fv, .band .fact .fc { color: var(--card); }
+.band .h3, .band .body, .band .more, .band .more:hover, .band .fact .fv { color: var(--card); }
+/* the caption a step softer than the value line, as stone under ink elsewhere (4.7:1 on the deep ember) */
+.band .fact .fc { color: rgba(247, 242, 233, .88); }
 .band .fact { border-top-color: rgba(247, 242, 233, .5); }
 .band .well { background: transparent; }
 .band .ttab, .band .ttab:hover, .band .ttab[aria-selected="true"] { color: var(--card); }
@@ -594,12 +596,8 @@ html.js .fm-cards.go .fm-ic.urgent { color: var(--ember); transition-delay: 1.35
 .foot nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .foot nav a { display: inline-block; padding: 13px 0; text-decoration: none; }
 .foot a:hover { text-decoration: underline; }
-.foot .legal { flex-basis: 100%; margin-top: 2px; }
+.foot .legal { flex: 1 1 auto; margin: 0; }
 .end .foot { max-width: 1152px; margin: clamp(96px, 10vw, 140px) auto 0; padding-top: 24px; border-top: 1px solid rgba(247, 242, 233, .3); color: var(--card); text-align: left; }
-/* the wordmark closes the page as incident.io's logo closes its block: cream with a cream stop */
-.foot .foot-mark { flex-basis: 100%; margin-bottom: 14px; padding-block: 5px 0; }
-.end .foot .foot-mark { color: var(--card); }
-.foot .foot-mark .stop { width: .2em; height: .2em; background: var(--card); }
 .end .foot a { color: var(--card); }
 
 /* ===== Sections rise once as they come in (the script marks html.js, so no script = no hiding) ===== */
@@ -914,7 +912,7 @@ html.js [data-dev="hero"] .scr:has(.s-lock.on:not(.wake)) .sbar { opacity: .45; 
   .end .h2 { font-size: calc((100vw - var(--gl) - var(--gr)) / 8.6); }
   .h3 { font-size: clamp(24px, 6.6vw, 30px); }
   /* the band's reading text a size up, so it sits on ember with room to spare */
-  .band .body, .band .fact .fc { font-size: 18px; }
+  .band .body { font-size: 18px; }
   .vis { padding: 24px 12px; }
   .vis-phone:not(#vis-answer) { padding-bottom: 0; max-height: calc(24px + var(--ph, 507px) * .62); }
   #vis-ring.vis-phone { max-height: calc(24px + 56px + var(--ph, 507px) * .62); }
