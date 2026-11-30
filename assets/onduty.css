@@ -129,7 +129,8 @@ a:hover { text-decoration-color: var(--bone); }
 .term .ps { color: var(--smoke); margin-right: 10px; }
 .term .out { margin-top: 8px; color: var(--smoke); transition: opacity .3s ease; }
 .term .out.off { opacity: 0; }
-.term .caret { display: none; width: .55em; height: 1.1em; margin-left: 1px; vertical-align: -.18em; background: var(--ash); animation: blink 1s steps(1) infinite; }
+.term .rest { visibility: hidden; }
+.term .caret { display: none; width: .55em; height: 1.1em; margin: 0 calc(-.55em - 1px) 0 1px; vertical-align: -.18em; background: var(--ash); animation: blink 1s steps(1) infinite; }
 .term.typing .caret { display: inline-block; }
 @keyframes blink { 50% { opacity: 0; } }
 

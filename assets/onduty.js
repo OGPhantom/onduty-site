@@ -271,6 +271,16 @@
   const typed = $("[data-typed]"), out = $("[data-out]"), term = $("[data-term]"), stopEl = $("[data-stop]");
   const hint = $("[data-hint]"), rep = $("[data-heroRep]"), again = $("[data-again]");
   const CMD = typed.textContent;
+  // The whole command is always laid out and only the part not typed yet is hidden, so the block
+  // has its final size from the first frame and nothing around it moves while it types (it grew
+  // from one line to two and, centred on phones, slid sideways). The caret sits between the two
+  // parts and takes no room of its own (its negative margin in onduty.css).
+  const typedDone = document.createElement("span"), typedRest = document.createElement("span");
+  typedRest.className = "rest";
+  typed.textContent = "";
+  typed.append(typedDone, $(term, ".caret"), typedRest);
+  const typeTo = n => { typedDone.textContent = CMD.slice(0, n); typedRest.textContent = CMD.slice(n); };
+  typeTo(CMD.length);
   const HINT = "Slide to stop. On a real alarm, that means On it.";
   // the curl plays twice at most; after that the phone stays ringing with the stop beating
   let engaged = false, ringAt = new Date(), loop = [], loops = 0, nudged = false, heroOn = true;
@@ -308,13 +318,13 @@
     loops++;
     setState("idle");
     phone.lock(clockText(new Date()));
-    typed.textContent = ""; out.classList.add("off"); term.classList.add("typing");
+    typeTo(0); out.classList.add("off"); term.classList.add("typing");
     // the first run is quick, so the phone rings at about 1.6 s, as its fade-in ends; a later run
     // takes its time
     const first = loops === 1, perChar = first ? 22 : 35;
     let i = 0;
     const type = () => {
-      if (i <= CMD.length) { typed.textContent = CMD.slice(0, i++); loopLater(perChar, type); return; }
+      if (i <= CMD.length) { typeTo(i++); loopLater(perChar, type); return; }
       loopLater(160, () => { term.classList.remove("typing"); out.classList.remove("off"); });
       loopLater(first ? 350 : 600, light);
     };
@@ -323,7 +333,7 @@
   function engage() {
     if (engaged) return;
     engaged = true;
-    if (hero.dataset.state === "idle") { clearLoop(); typed.textContent = CMD; term.classList.remove("typing"); out.classList.remove("off"); light(); }
+    if (hero.dataset.state === "idle") { clearLoop(); typeTo(CMD.length); term.classList.remove("typing"); out.classList.remove("off"); light(); }
     else clearLoop();
   }
   function answered() {
@@ -361,7 +371,7 @@
   // pause the loop while the hero is off screen
   new IntersectionObserver(es => es.forEach(e => {
     heroOn = e.isIntersecting;
-    if (!heroOn && !engaged) { clearLoop(); if (hero.dataset.state === "idle") { typed.textContent = CMD; term.classList.remove("typing"); out.classList.remove("off"); light(); } }
+    if (!heroOn && !engaged) { clearLoop(); if (hero.dataset.state === "idle") { typeTo(CMD.length); term.classList.remove("typing"); out.classList.remove("off"); light(); } }
     else if (heroOn && !engaged && !reduce && loops < MAX_LOOPS && hero.dataset.state === "ring") { clearLoop(); loopLater(3000, () => { if (!engaged && heroOn) cycle(); }); }
   })).observe(hero);
 
