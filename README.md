@@ -12,6 +12,6 @@ from the `main` branch root.
 - `support.html`, `privacy.html`, `api.html` with `style.css`: the text pages.
 - `img/og.png`: the link preview, 1200 x 630.
 
-The landing's headings use Newsreader (`fonts/Newsreader.woff`, licence `fonts/OFL-Newsreader.txt`);
-the wordmark and the text pages use Inter Display Black (`fonts/OFL.txt`). Both are self-hosted
-under the SIL Open Font License.
+The landing's headings use Inter Tight SemiBold (`fonts/InterTight-SemiBold.woff`, licence
+`fonts/OFL-InterTight.txt`); the wordmark and the text pages use Inter Display Black
+(`fonts/OFL.txt`). Both are self-hosted under the SIL Open Font License.
