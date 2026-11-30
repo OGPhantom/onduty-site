@@ -58,6 +58,9 @@
   --rule: rgba(21, 17, 12, .15);
   --rule-2: rgba(21, 17, 12, .32);
   --ember: #E8401F;
+  /* the Ring band and the end block: a deep ember that carries cream type (5.7:1, AA; the owner's pick of
+     four, 30 Nov 2026: obsidian on the bright ember read heavily) */
+  --ember-deep: #B32F14;
   --amber: #F2B544;
   --shadow-md: rgba(21, 17, 12, .03) 0 8px 15px -3px, rgba(21, 17, 12, .05) 0 4px 6px -2px;
   /* the app's screens ("Ember", dark), drawn inside the phone */
@@ -193,10 +196,9 @@ a:hover { text-decoration-color: var(--ink); }
 /* one panel on the header's 1152 px frame (incident.io's hero collage is narrower than its product
    panels); the request on the left, centred on the panel's height, the phone on the right */
 .stage {
-  /* wide screens: the phone breaks the panel's top edge by this much, as incident.io's collage lets its
-     car and its phone break their panels (references 01, 08); the same padding above and below, so the
-     left block sits on the panel's own centre */
-  --breakout: clamp(24px, 4vh, 40px);
+  /* wide screens: the phone sits inside the panel, with the same padding above and below as the left
+     block (owner's pick B, 30 Nov 2026; before that it broke the panel's top edge, incident.io's collage
+     move, which read as a mistake at a 40 px overlap) */
   --stage-py: clamp(24px, 3.6vh, 36px);
   position: relative;
   display: grid;
@@ -214,9 +216,6 @@ a:hover { text-decoration-color: var(--ink); }
 }
 @media (min-width: 900px) {
   .stage { padding-top: var(--stage-py); padding-bottom: var(--stage-py); }
-  /* the phone ignores the top padding and rises the breakout above the panel; sizeHero gives it the
-     height that leaves the bottom padding under it */
-  .phonecol { align-self: end; margin-top: calc(-1 * (var(--stage-py) + var(--breakout))); }
 }
 /* the route's hairline, drawn by the script between the cards it joins */
 .hop-path { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -505,10 +504,13 @@ html.js .fm-cards.go .fm-ic.urgent { color: var(--ember); transition-delay: 1.35
 .note.pin svg.fill { fill: currentColor; stroke: none; }
 .note.pin::after { content: ""; position: absolute; left: 100%; top: 50%; width: 28px; height: 1px; background: var(--ink); opacity: .45; }
 
-/* the small tabs under a visual: the underline fills while each one shows */
-.ttabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 20px; margin-top: 18px; }
-.ttab { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding-top: 12px; font: var(--w-ui) 15px/1.25 var(--body); color: var(--stone); transition: color var(--ui); }
+/* the small tabs under a visual: the underline fills while each one shows. The line keeps one distance
+   from its label in every panel (28 px on wide screens, as Send and Answer had), instead of stretching to
+   the height of the footnote beside it (Ring's three-line footnote pushed it to 50 px; owner, 30 Nov 2026) */
+.ttabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 20px; margin-top: 18px; align-self: start; }
+.ttab { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; padding-top: 12px; font: var(--w-ui) 15px/1.25 var(--body); color: var(--stone); transition: color var(--ui); }
 .ttab span { white-space: nowrap; }
+@media (min-width: 900px) { .ttab { gap: 28px; } }
 /* the selected label keeps its face and takes the headings' weight (no new weight); a hidden copy in that
    weight keeps each label's width, so nothing moves when the selection does */
 .ttab .tl { display: grid; }
@@ -527,43 +529,64 @@ html.js .fm-cards.go .fm-ic.urgent { color: var(--ember); transition-delay: 1.35
 .ttabs.manual .ttab[aria-selected="true"] .tt-fill { animation: none; transform: none; }
 @keyframes ttfill { to { transform: none; } }
 
-/* the one ember band, the alarm itself: obsidian type on ember (4.76:1, a margin over AA; stone never sits
-   on ember), its hairlines ink. No second panel: the dark phone and the ink notes sit straight on the flat
-   ember, as incident.io's band puts its cards straight on orange (reference 05). */
-.band { background: var(--ember); }
-.band .h3, .band .body, .band .more, .band .more:hover, .band .fact .fv, .band .fact .fc { color: var(--obsidian); }
+/* the one ember band, the alarm itself: the deep ember with cream type (5.7:1), its footnote and hairline
+   cream too (the footnote keeps the condition, without the iPhone and iOS line; owner, 30 Nov 2026). No second panel: the dark phone and the ink notes sit straight on the flat
+   colour, as incident.io's band puts its cards straight on orange (reference 05). */
+.band { background: var(--ember-deep); }
+.band .h3, .band .body, .band .more, .band .more:hover, .band .fact .fv, .band .fact .fc { color: var(--card); }
+.band .fact { border-top-color: rgba(247, 242, 233, .5); }
 .band .well { background: transparent; }
-.band .ttab { color: var(--obsidian); }
-.band .tt-track { background: var(--rule); }
-.band .ttab[aria-selected="true"] .tt-track { background: var(--rule-2); }
+.band .ttab, .band .ttab:hover, .band .ttab[aria-selected="true"] { color: var(--card); }
+.band .tt-track { background: rgba(247, 242, 233, .28); }
+.band .ttab[aria-selected="true"] .tt-track { background: rgba(247, 242, 233, .5); }
+.band .more:hover { text-decoration-color: var(--card); }
+.band .tt-fill { background: var(--card); }
 /* the notes on the band speak the phone's language: ink plates with light type (about 16:1), so no light
-   field sits on ember */
+   field sits on the colour */
 .band .note { background: var(--ink); color: var(--card); box-shadow: none; }
 .band .note.pin::after { background: var(--ink); opacity: 1; }
 .band .note .rk { color: var(--ash); }
 .band .reps.done s { color: var(--ash); }
-.band .fact { border-top-color: var(--ink); }
-.band :focus-visible { outline-color: var(--obsidian); }
+.band :focus-visible { outline-color: var(--card); }
+
+/* ===== Sort, the one dark panel (the owner's pick of three, 30 Nov 2026): quiet updates read as night,
+   and the page's end alternates ivory, deep ember, ivory, dark, deep ember. Char with cream headings and
+   ash text (10:1), a slightly lighter well so the dark phone keeps its edge. ===== */
+#sort { background: var(--char); }
+#sort .h3, #sort .more, #sort .more:hover, #sort .fact .fv, #sort .legend .lg { color: var(--card); }
+#sort .body, #sort .fact .fc { color: var(--ash); }
+#sort .body code { background: var(--hairline); color: var(--card); box-shadow: none; }
+#sort .fact { border-top-color: rgba(247, 242, 233, .3); }
+#sort .well { background: var(--hairline); }
+#sort .ttab { color: var(--ash); }
+#sort .ttab:hover, #sort .ttab[aria-selected="true"] { color: var(--card); }
+#sort .tt-track, #sort .ttab[aria-selected="true"] .tt-track { background: rgba(247, 242, 233, .22); }
+#sort .tt-fill { background: var(--card); }
+#sort :focus-visible { outline-color: var(--card); }
 
 /* ===== End ===== */
 /* incident.io closes with one colour block holding the headline, its button and the footer (reference
-   09); ours is flat ember with obsidian type and an obsidian stop, as on the Ring band (4.76:1, so no
-   lighter text) */
+   09); ours is the Ring band's deep ember with cream type and a cream stop (5.7:1) */
 .end {
   margin-top: var(--inset); margin-bottom: var(--inset); padding: clamp(80px, 11vw, 152px) var(--padx) calc(28px + env(safe-area-inset-bottom, 0px));
   padding-left: max(var(--padx), calc(env(safe-area-inset-left, 0px) - var(--inset) + 8px));
   padding-right: max(var(--padx), calc(env(safe-area-inset-right, 0px) - var(--inset) + 8px));
-  text-align: center; background: var(--ember); color: var(--obsidian);
+  text-align: center; background: var(--ember-deep); color: var(--card);
 }
 /* never larger than the promise: both take the same caps */
-.end .h2 { font-size: min(88px, max(64px, calc(10vh - 6px)), calc((100vw - var(--gl) - var(--gr)) / 8.22)); line-height: .98; letter-spacing: -.01em; color: var(--obsidian); }
-.end .stop { background: var(--obsidian); }
+.end .h2 { font-size: min(88px, max(64px, calc(10vh - 6px)), calc((100vw - var(--gl) - var(--gr)) / 8.22)); line-height: .98; letter-spacing: -.01em; color: var(--card); }
+.end .stop { background: var(--card); }
 .end .store { display: flex; flex-direction: column; align-items: center; margin-top: 44px; }
 .end .store-plate { box-shadow: none; }
+/* before approval the plate is a status line, not a button: an ink plate with cream type, as the band's
+   notes, so no light field sits on the colour; the Download plate after approval stays light (a button) */
+.end .plate-soon { background: var(--ink); color: var(--card); }
+.end .plate-soon .plate-date small { color: var(--ash); }
+.end .plate-soon .plate-icon { box-shadow: 0 0 0 1px rgba(247, 242, 233, .22); }
 .end a.store-plate:hover { background: var(--page); }
 .end .store-link { margin-top: 13px; }
-.end .more, .end .more:hover { color: var(--obsidian); text-decoration: underline; text-decoration-color: var(--obsidian); text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.end :focus-visible { outline-color: var(--obsidian); }
+.end .more, .end .more:hover { color: var(--card); text-decoration: underline; text-decoration-color: var(--card); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.end :focus-visible { outline-color: var(--card); }
 
 /* ===== Footer, inside the end block ===== */
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 24px; font: 400 13px/1.5 var(--body); }
@@ -571,12 +594,12 @@ html.js .fm-cards.go .fm-ic.urgent { color: var(--ember); transition-delay: 1.35
 .foot nav a { display: inline-block; padding: 13px 0; text-decoration: none; }
 .foot a:hover { text-decoration: underline; }
 .foot .legal { flex-basis: 100%; margin-top: 2px; }
-.end .foot { max-width: 1152px; margin: clamp(96px, 10vw, 140px) auto 0; padding-top: 24px; border-top: 1px solid var(--rule-2); color: var(--obsidian); text-align: left; }
-/* the wordmark closes the page as incident.io's logo closes its block: obsidian with an obsidian stop */
+.end .foot { max-width: 1152px; margin: clamp(96px, 10vw, 140px) auto 0; padding-top: 24px; border-top: 1px solid rgba(247, 242, 233, .3); color: var(--card); text-align: left; }
+/* the wordmark closes the page as incident.io's logo closes its block: cream with a cream stop */
 .foot .foot-mark { flex-basis: 100%; margin-bottom: 14px; padding-block: 5px 0; }
-.end .foot .foot-mark { color: var(--obsidian); }
-.foot .foot-mark .stop { width: .2em; height: .2em; background: var(--obsidian); }
-.end .foot a { color: var(--obsidian); }
+.end .foot .foot-mark { color: var(--card); }
+.foot .foot-mark .stop { width: .2em; height: .2em; background: var(--card); }
+.end .foot a { color: var(--card); }
 
 /* ===== Sections rise once as they come in (the script marks html.js, so no script = no hiding) ===== */
 html.js [data-rise] { opacity: 0; transform: translateY(12px); transition: opacity var(--reveal), transform var(--reveal); }

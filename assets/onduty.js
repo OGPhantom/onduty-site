@@ -659,20 +659,15 @@
     if (reduce) { loops = MAX_LOOPS; prime(); run(500); } else cycle();
   }
 
-  /* the hero's phone: on wide screens from the breakout above the panel's top edge down to the panel's
-     bottom padding, with the panel ending 12 px above the window's foot, so the whole stage fits the
-     first screen (from 1280 x 720 up); in one column as wide as the window allows */
-  const phoneCol = $(".phonecol");
+  /* the hero's phone: on wide screens inside the panel, between its top and bottom padding, with the
+     panel ending 12 px above the window's foot, so the whole stage fits the first screen (from
+     1280 x 720 up); in one column as wide as the window allows */
   function sizeHero() {
     let hh;
     if (innerWidth >= 900) {
       const cs = getComputedStyle(stage), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
-      // the phone column's margin is minus (top padding + breakout)
-      const breakout = Math.max(0, -parseFloat(getComputedStyle(phoneCol).marginTop) - pt);
-      hh = clamp(innerHeight - stage.offsetTop - pb - 12 + breakout, 320, 600);
-      // never shorter than the left block needs, so on a short window the phone still rises the whole
-      // breakout above the panel instead of being pushed down by the block beside it
-      hh = Math.min(600, Math.max(hh, $(".flow").offsetHeight + pt + breakout));
+      // never shorter than the block beside it, so the two stay balanced on a short window
+      hh = Math.min(600, Math.max(innerHeight - stage.offsetTop - pt - pb - 12, $(".flow").offsetHeight));
     } else hh = Math.min(580, innerWidth * 1.22);
     const s = (hh / 894).toFixed(4);
     heroWrap.style.setProperty("--s", s);
