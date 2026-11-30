@@ -596,7 +596,10 @@ html.js .fm-cards.go .fm-ic.urgent { color: var(--ember); transition-delay: 1.35
 .foot nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .foot nav a { display: inline-block; padding: 13px 0; text-decoration: none; }
 .foot a:hover { text-decoration: underline; }
-.foot .legal { flex: 1 1 auto; margin: 0; }
+.foot .legal { flex: 0 1 auto; margin: 0; }
+/* The three share one row from a 1160 px window (they need about 1050 px), with equal gaps and the ends on the
+   rule above. Narrower, © and the links keep the first row and the trademark line goes under them. */
+@media (min-width: 521px) and (max-width: 1159px) { .foot .legal { order: 3; flex-basis: 100%; } }
 .end .foot { max-width: 1152px; margin: clamp(96px, 10vw, 140px) auto 0; padding-top: 24px; border-top: 1px solid rgba(247, 242, 233, .3); color: var(--card); text-align: left; }
 .end .foot a { color: var(--card); }
 
